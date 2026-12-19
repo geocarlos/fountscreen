@@ -1,2 +1,5 @@
 # Owner's reference library (third-party PDFs and fixtures): never committed. See PLAN.md §7.
 .reference_material/
+
+# Planning spikes (throwaway; findings go into docs/plan). Never committed.
+spikes/
