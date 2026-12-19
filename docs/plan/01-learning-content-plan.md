@@ -1554,7 +1554,7 @@ Reference prompt:
 ```text
 Write one scene of a short film in Fountain 1.1. Genre: {{genre}}. Setting: a night-shift laundromat. Characters: MARA (30s), who wants to return a borrowed key and leave, and DEV (50s), the owner, who wants her to stay. Goal and conflict: Mara must return the key; Dev refuses to take it. Length: about 1.5 pages. Craft: visual action in the present tense, subtext, no camera directions, no "we see", at most three parentheticals. Format: output only Fountain text, no code fences, no commentary. Start with a scene heading, put cue names in capitals, and leave a blank line between elements. Context: this is the opening scene.
 ```
-**s2 PROMPT** write a prompt for a scene in your genre. Check: a coaching score per item with hints; never a gate here (cp9 uses it as a gate, see there).
+**s2 PROMPT** write a prompt for a scene in your genre. Check: a coaching score per item with hints; never a gate, here or in cp9 (owner, 2026-12-18).
 **s3 ORDER** put the prompt parts in the most useful order (format rules last, context first).
 
 **9.3 Validate and repair** (`m9-l3`) · O7
@@ -1684,7 +1684,7 @@ Shared validator toolbox (all built on the app's Fountain parser, which emits ty
 | `CONVERT` | a prose paragraph or chat-style transcript to Fountain | rubric: element types, key facts kept (tokens), banned prose words | per criterion messages |
 | `TIGHTEN` | rewrite to measurable limits (words, dialogue lines, banned phrases, required tokens) | counts and token lists (banned phrases match whole words; required tokens match as word prefixes, so `sand` matches `sands`); the limits are a gate only inside the step that states them | shows the counts and the failing phrase |
 | `BOARD` | drag beat cards onto acts | constraints (inciting incident in act 1, midpoint in the middle of act 2, ...) | names the card that breaks a constraint |
-| `PROMPT` | text area for the prompt; optional paste area or **Send to Claude** | prompt: nine checklist detectors (coaching, never a gate unless a step marks required); output: `parse` plus format checks after stripping code fences | per-item hint; output report in plain language; repair by hand leads to `FIX` |
+| `PROMPT` | text area for the prompt; optional paste area or **Send to Claude** | prompt: nine checklist detectors (coaching only, never a gate; a `prompt` step passes on submission and its output checks gate); output: `parse` plus format checks after stripping code fences | per-item hint; output report in plain language; repair by hand leads to `FIX` |
 | `PROJECT` | file-level editor plus project list (save draft, compare, split, join, rename, export) | title page, sections, scene count preserved, drafts exist, export exists | per-file pass or fail table and file messages |
 
 Format check codes (stable ids, used in `expect:` lists and in feedback; this is the vocabulary of `02-application-plan.md` section 5.4, where each code also has its detecting layer: parser, format, model or cleanup). "Format errors" in a rubric means problems of level error or warning; `info` problems and the lookalike heuristics (`HEAD_NOT_RECOGNIZED`, `CUE_LOWERCASE`, `ACTION_AS_HEADING`, `CAPS_ACTION_AS_CUE`, `DIALOGUE_SPLIT`, `TRANS_NOT_FORCED`, `PAREN_AS_ACTION`) are hints that gate only inside a step whose defect names them. Because lookalikes are heuristics, every `FIX` defect is also checked by what the element becomes (`element.type`), never by the code alone. The sound-word list behind `CAPS_ACTION_AS_CUE` must contain `BANG`.
