@@ -389,9 +389,10 @@ pass, that every id is unique and stable, and that every table-read step has a t
 7. ~~**Reference sources**~~: resolved 2026-12-17, see §7 "Selected sources". No further source
    for M9 (owner, 2026-12-18): M9 is written from the course's own practice, without a craft source.
 8. ~~**Commit attribution**~~: resolved 2026-12-18, same rule as M. No `Co-Authored-By: Claude…`
-   trailers in commits and no "Generated with Claude Code" lines in PR bodies; the same local hook
-   that blocks them in M must be active here (its location is not in M's repo; confirm it in task 1),
-   and `04-implementation-handoff.md` states the rule.
+   trailers in commits and no "Generated with Claude Code" lines in PR bodies; the same hook that
+   blocks them in M is machine-wide (`C:\Program Files\ClaudeCode\hooks\block-coauthor.js`, a managed
+   Claude Code hook, Bash tool only); task 1 adds a CI check as a backstop, and
+   `04-implementation-handoff.md` states the rule and the hook's gaps.
 
 ---
 
