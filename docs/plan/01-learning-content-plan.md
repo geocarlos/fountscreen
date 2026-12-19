@@ -23,7 +23,7 @@ Design rules carried from the goal and from M (`music-abc`):
 | O4 Scenes with several characters | Dual dialogue, intercut, phone calls (V.O. versus intercut), a montage, an ensemble scene with three speakers and consistent cue names | m4-l4, m4-l5, m5-l4, m6-l2 to m6-l4, cp6, m10 |
 | O5 Plan before drafting | Write a logline, build a beat board, turn it into a sections-and-synopses outline, draft under it, park text with notes and boneyard | m7-l1 to m7-l4, cp7, m10-l1 |
 | O6 Manage a script project | Title page, page breaks, scene numbers, save and compare drafts, split and join files, export to PDF | m8-l1 to m8-l5, cp8, m10-l2 |
-| O7 AI prompts for Fountain, then check and repair | Write a prompt that scores 7 of 9 on the checklist, run the output through the app's checks, repair it by hand or by follow-up, mark AI-assisted parts honestly | m9-l1 to m9-l5, cp9, m10-l2 |
+| O7 AI prompts for Fountain, then check and repair | Write a prompt against the nine-item checklist (coaching only), run the output through the app's checks, repair it by hand or by follow-up, mark AI-assisted parts honestly | m9-l1 to m9-l5, cp9, m10-l2 |
 
 ### Fountain 1.1 coverage (O2)
 
@@ -1631,7 +1631,7 @@ Accepted: any non-empty text.
 **s2 PROMPT** send a prompt to Claude with the **Send to Claude** button. The answer lands in the output box and gets the same checks as a pasted answer. (Without a key, use the provided sample.)
 **s3 QC** "The AI wrote a line that sounds like a famous film. What do you do?": rewrite it in your own words.
 
-**Checkpoint 9** (`m9-cp`) · O7: `PROMPT`, check, repair. Write a prompt for a two-character scene in your genre (coaching score of 7 of 9 or more to pass the prompt part); validate a provided or pasted output; repair until zero format errors, two speaking characters and a valid heading. Pass: 70% of weighted checks.
+**Checkpoint 9** (`m9-cp`) · O7: `PROMPT`, check, repair. Write a prompt for a two-character scene in your genre (the nine checklist items are coaching notes and never gate the checkpoint, owner 2026-12-18); validate a provided or pasted output; repair until zero format errors, two speaking characters and a valid heading. Pass: 70% of weighted checks.
 
 ### Module 10: Capstone
 
@@ -1797,7 +1797,7 @@ Content-side requirements only:
 
 Open points for the owner or the reviewer
 - m8-l5 says other tools read Fountain without naming them, because import support changes by version; check before naming any tool.
-- The nine prompt-checklist detectors need tuning against real learners; cp9 gates on a score of 7 of 9, so a detector that is too strict blocks a correct prompt (the step can still be skipped after 3 attempts).
+- The nine prompt-checklist detectors need tuning against real learners. They are coaching only everywhere, cp9 included (owner, 2026-12-18), so a detector that is too strict only shows a wrong hint; it never blocks a learner.
 
 ---
 

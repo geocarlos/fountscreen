@@ -70,9 +70,11 @@ Codes used in the plan, all in 02 5.4: `HEAD_NO_BLANK_AFTER`, `HEAD_NOT_RECOGNIZ
 
 ## Left for the owner
 
-- Whether cp9 should really gate the prompt part on "7 of 9" detectors. Regex detectors on free text can reject a good prompt; current mitigation is skip-after-3 and the 70% overall threshold.
-- Whether the capstone may exclude AI use for learners with no key (criterion 6 is required by PLAN section 3; paste mode keeps it possible).
-- Named tools in m8-l5 stay out until import support is checked (unchanged open point).
+Decided by the owner on 2026-12-18:
+
+- cp9 does not gate on the "7 of 9" detectors. The nine checklist items are coaching notes, in cp9 as everywhere else; the checkpoint passes on the returned Fountain and its repair (zero format errors, two speaking characters, a valid heading, 70% of weighted checks).
+- Capstone criterion 6 (one AI-assisted scene) stays required for every learner. Paste mode (any chat app, output pasted in) makes it possible without an API key.
+- m8-l5 names no other screenwriting tool until someone checks which tools really import Fountain.
 
 ## Ready to commit
 
