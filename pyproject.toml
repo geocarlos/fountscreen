@@ -1,0 +1,26 @@
+[project]
+name = "fountscreen"
+version = "0.1.0"
+description = "Offline desktop tutorial app that teaches screenwriting basics with the Fountain plain-text format."
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+readme = "README.md"
+authors = [
+    { name = "geocarlos", email = "geowildcat@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "pywebview>=6.2.1",
+]
+
+[project.scripts]
+fountscreen = "fountscreen:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.22.3",
+]

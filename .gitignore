@@ -3,3 +3,17 @@
 
 # Planning spikes (throwaway; findings go into docs/plan). Never committed.
 spikes/
+
+# Dependencies, environments and generated artifacts
+node_modules/
+.venv/
+src/fountscreen/assets/content/
+content-lint-report.json
+*.bak
+build/
+dist/
+
+# Local tool settings
+.claude/settings.local.json
+__pycache__/
+*.pyc
