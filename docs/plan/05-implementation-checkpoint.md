@@ -7,9 +7,9 @@ Updated at every implementation stop (handoff `04`, section 1).
 | Task | PR | State |
 |---|---|---|
 | 1 RepoScaffoldingAndCi | [#1](https://github.com/geocarlos/fountscreen/pull/1) | Merged (`e83a774`) after the owner's CSP decision (section 2). |
-| 2 PythonPathsSettingsFileio | | In progress. |
+| 2 PythonPathsSettingsFileio | [#2](https://github.com/geocarlos/fountscreen/pull/2) | Merged (`12254ed`). Round 1 review found 3 blocking bugs (temp-name race, UTF-16 corruption, lossy cp1252); all fixed and re-reviewed. |
 
-**Resume at:** task 2. After task 2, tasks 3 to 8, 9 to 24 and (after 3 and 7) 25 to 30 can run as parallel chains.
+**Resume at:** task 3. From here, tasks 3 to 8, 9 to 24 and (after 3 and 7) 25 to 30 can run as parallel chains.
 
 ## 2. Decided: real-window CSP result (task 1)
 
@@ -34,6 +34,14 @@ Probe: pywebview 6.2.1, Python 3.14.10, WebView2 Edg/159, the exact app plan 10 
   - A missing `origin/main` gives a raw stack trace, but it still fails closed.
 - A PR body or comment that quotes the forbidden phrases fails the CI check. Describe them; don't quote them.
 - `gh pr merge --delete-branch` cannot delete the local branch while the docs worktree has `main` checked out. Delete it by hand after switching the main checkout.
+
+- **Task 2 facts for later tasks:**
+  - `fileio.read_script` refuses UTF-16 and NUL bytes and keeps CR-only files as CR.
+  - `ScriptDocument.mixed_newlines` drives the first-save toast (app plan 8.2).
+  - `write_script` serialises writers in the process with a module lock; use `fileio.make_temp_path()` for any new atomic writer (progress store, task 6).
+  - `Settings.set_workspace_dir` requires an absolute local path.
+  - The plan gave no defaults for the new settings groups; task 2 chose them (see the PR #2 body); the owner may adjust them.
+  - `ai_consent` is not in the settings; task 47 adds it if needed.
 
 ## 4. Process notes
 
