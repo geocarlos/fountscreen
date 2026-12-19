@@ -1,0 +1,5 @@
+content/** text eol=lf
+tests/js/fixtures/** text eol=lf
+*.fountain text eol=lf
+*.ttf -text
+*.woff2 -text

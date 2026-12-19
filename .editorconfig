@@ -1,0 +1,17 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Two-space lines are meaningful Fountain: never trim them.
+[content/**]
+trim_trailing_whitespace = false
+
+[tests/js/fixtures/**]
+trim_trailing_whitespace = false
+
+[*.fountain]
+trim_trailing_whitespace = false
