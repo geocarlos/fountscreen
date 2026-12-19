@@ -40,7 +40,7 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 
 | # | Task | Depends on | Chain |
 |---|---|---|---|
-| 1 | RepoScaffoldingAndCi | none | tooling |
+| 1 | RepoScaffoldingAndCi [x] | none | tooling |
 | 2 | PythonPathsSettingsFileio | 1 | backend |
 | 3 | PythonServerAndCsp | 2 | backend |
 | 4 | PythonWorkspaceScripts | 2 | backend |
@@ -98,7 +98,7 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 
 ---
 
-## 1. RepoScaffoldingAndCi
+## 1. RepoScaffoldingAndCi [x]
 Set up the toolchain pins, dependencies, skeleton, CI, the attribution backstop and the real-window CSP check, so every later PR is gated.
 
 Make the repo build and test from day one and settle the two open verification items that block the architecture: whether the machine's attribution hook covers this repo (review finding: M's hook is the managed, machine-wide `C:\Program Files\ClaudeCode\hooks\block-coauthor.js`, registered in `C:\Program Files\ClaudeCode\managed-settings.json` for the `Bash` tool only, and it fired during the review of this plan), and whether the strict CSP survives a real pywebview window. Traces to: `PLAN.md` 8 item 8, 9.3, 9.4; app plan 2, 10 (CSP), 11.2, 12, 13 (R9, R18); review 02a (verification item 1).
@@ -238,14 +238,14 @@ Window lifecycle, single instance, close prompt, navigation guard, `--preview`, 
 - **Commit**: `feat(app): add window lifecycle, launcher and preview mode`
 - **Files**
   - create `P/appcore.py` from `Mpkg\appcore.py` (191 lines): `parse_args` (`prog="fountscreen"`, `--debug`, `--reset-progress`, `--preview`, and `--content-dir PATH` accepted **only with `--preview`**, the folder must contain a compiled `manifest.json`), `Debouncer`, mutex wrapper (`Local\FountScreen.SingleInstance`, a separate preview mutex), navigation predicate, window colours.
-  - create `P/app.py` from `Mpkg\app.py` (240 lines): `FountScreenApp`, window state persistence (debounced), close handler with a native MessageBox only for an unsaved buffer, native open dialog with the `.fountain`/`.txt` filter and save dialogs for `.fountain` and `.pdf`, navigation guard (`NavigationStarting` cancels every URL outside the app origin), `--preview` banner flag in `get_state`; `uv run fountscreen` checks `<content_root>/manifest.json`; if it is missing the window still opens and `get_state` reports `content_hash: null` so the shell can show a "course not built, run `npm run content:build`" notice (the command is also printed to the console); `--content-dir` passes its folder as `content_root` to the server and the `Api`.
+  - create `P/app.py` from `Mpkg\app.py` (240 lines): `FountScreenApp`, the window created with **`text_select=True`** (owner decision 2026-12-18 after task 1's CSP probe: pywebview's default `False` injects a `<style>` that the strict CSP blocks; never call `window.load_css`), window state persistence (debounced), close handler with a native MessageBox only for an unsaved buffer, native open dialog with the `.fountain`/`.txt` filter and save dialogs for `.fountain` and `.pdf`, navigation guard (`NavigationStarting` cancels every URL outside the app origin), `--preview` banner flag in `get_state`; `uv run fountscreen` checks `<content_root>/manifest.json`; if it is missing the window still opens and `get_state` reports `content_hash: null` so the shell can show a "course not built, run `npm run content:build`" notice (the command is also printed to the console); `--content-dir` passes its folder as `content_root` to the server and the `Api`.
   - create `installer/launcher.py` (8 lines), `tests/test_app_pure.py`, `tests/test_launcher.py`.
   - create a placeholder `A/index.html` only if needed for the window test. Task 25 owns the real file and runs in parallel: whichever PR merges second resolves the add/add conflict by taking task 25's file.
 - **Steps**: port; wire server, api and window; add the manual window check.
 - **Acceptance criteria**
   - Pure tests (no GUI): argument parsing (including `--content-dir` refused without `--preview` and refused for a folder without a manifest; a missing default manifest does not stop startup), debouncer, mutex names differ for preview, navigation predicate allows only the app origin and `about:blank`, workspace and data folders differ in preview.
   - Manual (PR note): `uv run fountscreen` opens a window on the placeholder page, second launch focuses or exits (single instance), preview runs beside the normal app.
-- **Review focus**: `webview` imported only in `app.py`; the guard also blocks `window.open`; the close prompt cannot lose an unsaved buffer silently.
+- **Review focus**: `webview` imported only in `app.py`; the guard also blocks `window.open`; the close prompt cannot lose an unsaved buffer silently; `create_window` passes `text_select=True` and nothing calls `load_css` (the manual window check reports no `securitypolicyviolation`).
 
 ## 9. FountainParserCore
 The located Fountain 1.1 parser, the heart of the app. Traces to: app plan 5.1 (all of it), 5.4 code table, 14.4 items 2 and 3, 11.1; content plan 4 (code list), 9 A1, A2, A8; review 01a (reconciled code list and the mapping below).
@@ -498,7 +498,7 @@ App shell, tokens, bridge, bridge mock, core utilities, router. Traces to: app p
 - **Depends on**: 3, 7
 - **Branch**: `feat/frontend-shell`
 - **Commit**: `feat(shell): add the app shell, bridge and theme foundation`
-- **Files**: `A/index.html` (no inline style or script), `A/app.css`, `A/tokens.css` (M's palette, contrast-tested; fixed paper and ink tokens that do **not** change with the theme), `A/icon.svg`, `A/fonts/` (Plus Jakarta Sans variable and `OFL.txt`; Courier Prime arrives in task 27), `J/bridge.js`, `J/bridge-mock.js` (flags `?mock=1`, `?readonly=1`, `?cancel=1`; in-memory workspace; mirrors the validation of `progress.py`, `workspace.py`, `Settings.apply`), `J/core/{util,dom,store,i18n,motion}.js` (no abc engine), `J/shell/{app,nav,router,home,views,confirm,unsaved,shortcuts-help,shortcuts-model,progress-notice}.js` (skeleton views), `J/components/{dialog,toast}.js`, `A/strings/en.json`, `tools/smoke-cdp.mjs` (port, headless Edge; fails on console errors **and on any `securitypolicyviolation`**; starts its own server and Edge, prints their PIDs and stops only those; exposed as `npm run smoke`, run by the reviewer, not part of CI), `tools/a11y-contrast.mjs` (port; paper/ink pair added), tests `tests/js/{i18n,router,bridge-mock,bridge-mock-rules,a11y-static,contrast,shell-assets}.test.js`.
+- **Files**: `A/index.html` (no inline style or script), `A/app.css` (sets `user-select: none` on UI chrome such as nav, buttons and toolbars, and leaves lesson text, the editor and the page selectable; this replaces pywebview's injected rule, owner decision 2026-12-18 recorded in task 8), `A/tokens.css` (M's palette, contrast-tested; fixed paper and ink tokens that do **not** change with the theme), `A/icon.svg`, `A/fonts/` (Plus Jakarta Sans variable and `OFL.txt`; Courier Prime arrives in task 27), `J/bridge.js`, `J/bridge-mock.js` (flags `?mock=1`, `?readonly=1`, `?cancel=1`; in-memory workspace; mirrors the validation of `progress.py`, `workspace.py`, `Settings.apply`), `J/core/{util,dom,store,i18n,motion}.js` (no abc engine), `J/shell/{app,nav,router,home,views,confirm,unsaved,shortcuts-help,shortcuts-model,progress-notice}.js` (skeleton views), `J/components/{dialog,toast}.js`, `A/strings/en.json`, `tools/smoke-cdp.mjs` (port, headless Edge; fails on console errors **and on any `securitypolicyviolation`**; starts its own server and Edge, prints their PIDs and stops only those; exposed as `npm run smoke`, run by the reviewer, not part of CI), `tools/a11y-contrast.mjs` (port; paper/ink pair added), tests `tests/js/{i18n,router,bridge-mock,bridge-mock-rules,a11y-static,contrast,shell-assets}.test.js`.
 - **Steps**: port; the routes of app plan 3.3 (`#/home`, `#/lesson/<id>/<step>`, `#/sandbox`, `#/library`, `#/project/<name>`, `#/prompts`, `#/cheatsheet`, `#/settings`); a global `securitypolicyviolation` listener reporting through `log_client_error` (name and directive only, never text); a static test greps shipped JS and HTML for `setAttribute('style'`, `style="`, `cssText`, `<style` and for `innerHTML` outside the compiled-lesson renderer; the mock test compares its method list with `tests/js/fixtures/api-methods.json`.
 - **Acceptance criteria**
   - The shell loads under the strict CSP in the smoke run with zero console errors and zero CSP violations; theme `auto|light|dark` switches; the paper token is identical in both themes (contrast pairs tested: paper/ink, read-along highlight, problem markers on white in both themes).
