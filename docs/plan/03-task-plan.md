@@ -36,12 +36,12 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 
 ## Dependency overview
 
-**Status legend** (update right after each merge): no mark = not started; done = `[x]` after the task name; partial = `[~]` (code merged, manual check pending, see the checkpoint). Critical path (longest dependency chain): 24 tasks, see the end of this file.
+**Status legend** (update right after each merge): no mark = not started; done = ✅ after the task name; partial = `[~]` (code merged, manual check pending, see the checkpoint). Critical path (longest dependency chain): 24 tasks, see the end of this file.
 
 | # | Task | Depends on | Chain |
 |---|---|---|---|
-| 1 | RepoScaffoldingAndCi [x] | none | tooling |
-| 2 | PythonPathsSettingsFileio [x] | 1 | backend |
+| 1 | RepoScaffoldingAndCi ✅ | none | tooling |
+| 2 | PythonPathsSettingsFileio ✅ | 1 | backend |
 | 3 | PythonServerAndCsp | 2 | backend |
 | 4 | PythonWorkspaceScripts | 2 | backend |
 | 5 | PythonWorkspaceProjects | 4 | backend |
@@ -98,7 +98,7 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 
 ---
 
-## 1. RepoScaffoldingAndCi [x]
+## 1. RepoScaffoldingAndCi ✅
 Set up the toolchain pins, dependencies, skeleton, CI, the attribution backstop and the real-window CSP check, so every later PR is gated.
 
 Make the repo build and test from day one and settle the two open verification items that block the architecture: whether the machine's attribution hook covers this repo (review finding: M's hook is the managed, machine-wide `C:\Program Files\ClaudeCode\hooks\block-coauthor.js`, registered in `C:\Program Files\ClaudeCode\managed-settings.json` for the `Bash` tool only, and it fired during the review of this plan), and whether the strict CSP survives a real pywebview window. Traces to: `PLAN.md` 8 item 8, 9.3, 9.4; app plan 2, 10 (CSP), 11.2, 12, 13 (R9, R18); review 02a (verification item 1).
@@ -133,7 +133,7 @@ Make the repo build and test from day one and settle the two open verification i
   - **The CSP result is recorded in the PR and carried into the checkpoint**: either "no `securitypolicyviolation`, CSSOM writes and `CSS.highlights` worked, bridge call worked under the strict policy in the real window", or the exact violations. If pywebview's injected code violates the policy, stop and report; the owner decides before task 3 sets the policy (an exception would be argued case by case, app plan 10).
 - **Review focus**: lock files committed and consistent; glob quoting in `npm test` works on Windows; CI uses no network beyond installs; `.editorconfig` and `.gitattributes` match app plan 12; the guard patterns do not false-positive on the plan documents that quote them (the check applies to commits and PR bodies only); `.claude/settings.local.json` is ignored; pins do not depend on the local Node 26 or Python 3.15.
 
-## 2. PythonPathsSettingsFileio [x]
+## 2. PythonPathsSettingsFileio ✅
 Port paths, settings and atomic script file IO with the new names and fields. Traces to: app plan 3.2, 8.1 to 8.3, 14.1.
 
 - **Depends on**: 1
