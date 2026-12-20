@@ -10,9 +10,11 @@ Updated at every implementation stop (handoff `04`, section 1).
 | 2 PythonPathsSettingsFileio | [#2](https://github.com/geocarlos/fountscreen/pull/2) | Merged (`12254ed`). Round 1 review found 3 blocking bugs (temp-name race, UTF-16 corruption, lossy cp1252); all fixed and re-reviewed. |
 | 3 PythonServerAndCsp | [#3](https://github.com/geocarlos/fountscreen/pull/3) | Merged (`c079e59`). Round 1 fixes: CSP missing on `index.html` aliases (now decided on the resolved file); `stop()` hung before `start()` and leaked the socket. |
 | 4 PythonWorkspaceScripts | [#4](https://github.com/geocarlos/fountscreen/pull/4) | Merged (`8751351`). Round 1 fixes: unpaired surrogates raised a raw error; a new-file save could replace a file another process created meanwhile. |
-| 9 FountainParserCore | not yet | In progress (worktree `../screenplay-tuts-engine`). |
+| 5 PythonWorkspaceProjects | [#5](https://github.com/geocarlos/fountscreen/pull/5) | Merged (`c34a000`). Round 1 fixes: `a.fountain.fountain` made an unopenable project; a join of blank parts could blank the main file; the half-joined test was a substring match (now a suffix match). |
+| 6 PythonProgressStore | [#7](https://github.com/geocarlos/fountscreen/pull/7) | Merged (`020ba7d`). Approved with non-blocking findings; fixed: huge-int `OverflowError`, a newer-schema main written after load was overwritten at save. |
+| 9 FountainParserCore | [#6](https://github.com/geocarlos/fountscreen/pull/6) | Merged (`169b868`). Round 1 fixes: quadratic hostile inputs, dual `^` chain. Round 2 fix: U+2028/U+2029 in a line made `.` patterns fail and the whole parse fell back to `PARSER_INTERNAL` (all such patterns now use the `s` flag; the fuzz fails on `PARSER_INTERNAL`). |
 
-**Resume at:** tasks 5 and 6 (backend) and task 9 (engine, in progress). Tasks 25 to 30 can start once task 7 is on `main`.
+**Resume at:** task 7 (PythonApiBridge, now unblocked) and the engine chain: tasks 10 and 11 (both depend only on 9). Tasks 25 to 30 can start once tasks 3 and 7 are on `main`.
 
 ## 2. Decided: real-window CSP result (task 1)
 
@@ -58,7 +60,21 @@ Probe: pywebview 6.2.1, Python 3.14.10, WebView2 Edg/159, the exact app plan 10 
   - Text with an unpaired surrogate raises `WorkspaceError`. Task 7 must still turn every exception into `{ok: false}`.
   - Known unclosable windows: an external edit between the version check and the replace, or between the replace and the returned stat.
 
+- **Task 5 facts for later tasks:**
+  - `sanitize_name` strips `.fountain` repeatedly and drops Cf and Cs characters.
+  - `parts_join` detects a half-done join by suffix: parts are trashed in order, so the main file ends with the remaining parts. `finish=True` completes it.
+  - Follow-ups: `_move` has a check-then-replace window for files (use `_place`); leftover `.new-*`/`.partial-*` staging folders are never cleaned; no total-size cap on `parts_write`.
+- **Task 6 facts for later tasks:**
+  - **Task 7:** the recovery `notice` is memory-only; surface it on the first `get_state` and do not call `load()` casually. Wire `project_exists` to `Workspace`. Catch `ProgressError`/`ReadOnlyError` into `{ok: false}`.
+  - Only `reset("all")` makes a dedicated safety copy; scoped resets rely on the `.bak`.
+  - Follow-up: unify `workspace.is_valid_name_stem` (used for capstone ids) with the project-name rule of task 5 (it accepts Cf characters and names ending in `.fountain`; harmless because `project_exists` says not found).
+- **Task 9 facts for later tasks:**
+  - Follow-up (user-visible): a note inside emphasis breaks it (`Hello *there [[n]] you*` gives no italic and `EMPH_UNCLOSED`); boneyards are space-masked for the emphasis scan and notes are not. Fix before the editor and page tasks (12, 26, 27) rely on runs.
+  - The 2 MB limit counts the BOM; a page break between speakers makes `^` report `DUAL_NO_PREV` (kept).
+  - Fuzz replay: `FOUNTAIN_FUZZ_SEED=<n> FOUNTAIN_FUZZ_ROUNDS=<n> node --test tests/js/parser-fuzz.test.js`.
+
 ## 4. Process notes
 
 - Sessions so far: the first session wrote task 1 and the probe but stopped before running either (the owner then switched accounts). The second session ran the probe, the hook checks, the review, the PR and the merge.
 - The docs worktree is `../screenplay-tuts-docs` on `main`.
+- Session 3 stopped mid-review of tasks 5, 6 and 9 (implementations committed in their worktrees, nothing pushed, no verdict saved). Session 4 committed the pending parser fixes, re-ran fresh reviews of all three, fixed the findings and merged them. Lesson: write each reviewer verdict to the scratchpad (or the PR) as soon as it arrives, so an interrupted session can resume without re-reviewing.

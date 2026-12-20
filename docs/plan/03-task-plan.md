@@ -44,11 +44,11 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 | 2 | PythonPathsSettingsFileio ✅ | 1 | backend |
 | 3 | PythonServerAndCsp ✅ | 2 | backend |
 | 4 | PythonWorkspaceScripts ✅ | 2 | backend |
-| 5 | PythonWorkspaceProjects | 4 | backend |
-| 6 | PythonProgressStore | 2 | backend |
+| 5 | PythonWorkspaceProjects ✅ | 4 | backend |
+| 6 | PythonProgressStore ✅ | 2 | backend |
 | 7 | PythonApiBridge | 4, 5, 6 | backend |
 | 8 | PythonAppWindowAndLauncher | 3, 7 | backend |
-| 9 | FountainParserCore | 1 | engine |
+| 9 | FountainParserCore ✅ | 1 | engine |
 | 10 | FountainParserConformance | 9 | engine |
 | 11 | FountainModel | 9 | engine |
 | 12 | PaginatorCore | 11 | engine |
@@ -182,7 +182,7 @@ Confined, safely named single-file scripts: list, read with version, save with c
   - No method accepts a raw path.
 - **Review focus**: no path from JS is trusted; atomic writes go through `fileio`; trash collision handling; the version string cannot be spoofed to hide an external edit (mtime and size both).
 
-## 5. PythonWorkspaceProjects
+## 5. PythonWorkspaceProjects ✅
 Projects as folders (main file, drafts, parts, backups), with crash-safe split, join, rename and trash. Traces to: app plan 3.2 (`project_*`), 8.2, 8.5, 11.1, R12, R16; M's task 32 review lesson.
 
 - **Depends on**: 4
@@ -197,7 +197,7 @@ Projects as folders (main file, drafts, parts, backups), with crash-safe split, 
   - Python suite green; no raw-path argument anywhere.
 - **Review focus**: every bulk operation takes a backup first; each multi-step operation is ordered so a crash loses nothing; partial state is reported, never hidden.
 
-## 6. PythonProgressStore
+## 6. PythonProgressStore ✅
 Versioned, corruption-tolerant progress persistence (port, with the new operations). Traces to: app plan 3.2, 8.4, 8.5, 14.1.
 
 - **Depends on**: 2
@@ -247,7 +247,7 @@ Window lifecycle, single instance, close prompt, navigation guard, `--preview`, 
   - Manual (PR note): `uv run fountscreen` opens a window on the placeholder page, second launch focuses or exits (single instance), preview runs beside the normal app.
 - **Review focus**: `webview` imported only in `app.py`; the guard also blocks `window.open`; the close prompt cannot lose an unsaved buffer silently; `create_window` passes `text_select=True` and nothing calls `load_css` (the manual window check reports no `securitypolicyviolation`).
 
-## 9. FountainParserCore
+## 9. FountainParserCore ✅
 The located Fountain 1.1 parser, the heart of the app. Traces to: app plan 5.1 (all of it), 5.4 code table, 14.4 items 2 and 3, 11.1; content plan 4 (code list), 9 A1, A2, A8; review 01a (reconciled code list and the mapping below).
 
 - **Depends on**: 1
