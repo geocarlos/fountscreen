@@ -42,8 +42,8 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 |---|---|---|---|
 | 1 | RepoScaffoldingAndCi ✅ | none | tooling |
 | 2 | PythonPathsSettingsFileio ✅ | 1 | backend |
-| 3 | PythonServerAndCsp | 2 | backend |
-| 4 | PythonWorkspaceScripts | 2 | backend |
+| 3 | PythonServerAndCsp ✅ | 2 | backend |
+| 4 | PythonWorkspaceScripts ✅ | 2 | backend |
 | 5 | PythonWorkspaceProjects | 4 | backend |
 | 6 | PythonProgressStore | 2 | backend |
 | 7 | PythonApiBridge | 4, 5, 6 | backend |
@@ -150,7 +150,7 @@ Port paths, settings and atomic script file IO with the new names and fields. Tr
   - No import of `webview`; no `music`, `abc`, `tune`, `soundbank` names left (grep in review).
 - **Review focus**: diff against M only where listed; path functions OS-neutral except the known-folder lookup; the CRLF/LF logic (Fountain depends on blank lines).
 
-## 3. PythonServerAndCsp
+## 3. PythonServerAndCsp ✅
 Port the hardened loopback server with the strict CSP and font mime types. Traces to: app plan 3.2 (`server.py`), 10, 13 (R9, R18).
 
 - **Depends on**: 2
@@ -167,7 +167,7 @@ Port the hardened loopback server with the strict CSP and font mime types. Trace
   - If task 1 recorded CSP violations from pywebview itself, this task implements the owner's decision recorded there.
 - **Review focus**: controls identical or stricter than M; no new dependency; the CSP is the one verified in task 1.
 
-## 4. PythonWorkspaceScripts
+## 4. PythonWorkspaceScripts ✅
 Confined, safely named single-file scripts: list, read with version, save with conflict detection, rename, duplicate, delete to trash. Traces to: app plan 3.2 (`script_*`), 8.1, 8.2, 8.5, 14.1, 11.1 (destructive-path probes), R12, R16.
 
 - **Depends on**: 2

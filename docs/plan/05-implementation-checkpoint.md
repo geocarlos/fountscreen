@@ -2,14 +2,17 @@
 
 Updated at every implementation stop (handoff `04`, section 1).
 
-## 1. Status (2026-12-18)
+## 1. Status (2026-12-19)
 
 | Task | PR | State |
 |---|---|---|
 | 1 RepoScaffoldingAndCi | [#1](https://github.com/geocarlos/fountscreen/pull/1) | Merged (`e83a774`) after the owner's CSP decision (section 2). |
 | 2 PythonPathsSettingsFileio | [#2](https://github.com/geocarlos/fountscreen/pull/2) | Merged (`12254ed`). Round 1 review found 3 blocking bugs (temp-name race, UTF-16 corruption, lossy cp1252); all fixed and re-reviewed. |
+| 3 PythonServerAndCsp | [#3](https://github.com/geocarlos/fountscreen/pull/3) | Merged (`c079e59`). Round 1 fixes: CSP missing on `index.html` aliases (now decided on the resolved file); `stop()` hung before `start()` and leaked the socket. |
+| 4 PythonWorkspaceScripts | [#4](https://github.com/geocarlos/fountscreen/pull/4) | Merged (`8751351`). Round 1 fixes: unpaired surrogates raised a raw error; a new-file save could replace a file another process created meanwhile. |
+| 9 FountainParserCore | not yet | In progress (worktree `../screenplay-tuts-engine`). |
 
-**Resume at:** task 3. From here, tasks 3 to 8, 9 to 24 and (after 3 and 7) 25 to 30 can run as parallel chains.
+**Resume at:** tasks 5 and 6 (backend) and task 9 (engine, in progress). Tasks 25 to 30 can start once task 7 is on `main`.
 
 ## 2. Decided: real-window CSP result (task 1)
 
@@ -42,6 +45,18 @@ Probe: pywebview 6.2.1, Python 3.14.10, WebView2 Edg/159, the exact app plan 10 
   - `Settings.set_workspace_dir` requires an absolute local path.
   - The plan gave no defaults for the new settings groups; task 2 chose them (see the PR #2 body); the owner may adjust them.
   - `ai_consent` is not in the settings; task 47 adds it if needed.
+
+- **Task 3 facts for later tasks:**
+  - `AppServer(content_root=None)` takes the `--content-dir` folder (task 8). The default `assets_dir()/content` is resolved per request.
+  - The CSP is sent for any request that resolves to `assets/index.html`, and only for that.
+  - `stop()` is safe before `start()` and idempotent. A stopped `AppServer` cannot be started again; create a new one.
+  - File-symlink tests skip on this machine and probably in CI (no symlink privilege). The directory variants use junctions and run.
+- **Task 4 facts for later tasks:**
+  - `save_script(..., base=None)` is the explicit overwrite. **Task 7's bridge must always pass `base` from the editor, with a test.**
+  - New files (`save_script(None, ...)`, `import_text`, `duplicate`) are placed by hard link and never replace a name. Task 5 should reuse `_place`, `_unique_name`, `_confined` and the sanitiser. `_path_for` accepts only `scripts/`, so task 5 needs its own id parser for `projects/`.
+  - `_confined` refuses any link or reparse point between the workspace root and the target; the root itself may be a link (redirected Documents).
+  - Text with an unpaired surrogate raises `WorkspaceError`. Task 7 must still turn every exception into `{ok: false}`.
+  - Known unclosable windows: an external edit between the version check and the replace, or between the replace and the returned stat.
 
 ## 4. Process notes
 
