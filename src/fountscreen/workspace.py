@@ -73,6 +73,12 @@ def _is_reserved(stem: str) -> bool:
     return stem.split(".", 1)[0].rstrip(" ").upper() in _RESERVED
 
 
+def is_valid_name_stem(name: str) -> bool:
+    """True when ``name`` is acceptable as one file or folder name as is (no extension is added)."""
+    return (isinstance(name, str) and bool(name) and len(name) <= MAX_STEM and name == name.strip(" .")
+            and not _BAD_CHARS.search(name) and not _is_reserved(name))
+
+
 def sanitize_name(name: str, default: str = "Untitled") -> str:
     """Turn any suggested name into a safe file stem (no extension, no separators, no reserved name)."""
     s = str(name or "")
