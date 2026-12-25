@@ -20,6 +20,7 @@ when the file no longer has that version. ``base=None`` is the explicit overwrit
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import shutil
@@ -83,19 +84,31 @@ def sanitize_name(name: str, default: str = "Untitled") -> str:
     """Turn any suggested name into a safe file stem (no extension, no separators, no reserved name)."""
     s = str(name or "")
     s = re.split(r"[\\/]", s)[-1]                      # drop any directory part, drive and UNC prefixes
-    # Cf: e.g. U+202E right-to-left override; Cs: a lone surrogate cannot be encoded in a file name
-    s = "".join(c for c in s if unicodedata.category(c) not in ("Cf", "Cs"))
+    # Cf: e.g. U+202E right-to-left override; Cs: a lone surrogate cannot be encoded in a file name;
+    # U+007F-U+009F: the controls _BAD_CHARS does not cover
+    s = "".join(c for c in s if unicodedata.category(c) not in ("Cf", "Cs") and not "\x7f" <= c <= "\x9f")
     s = _BAD_CHARS.sub("_", s)
-    s = s.strip(" .")                                  # Windows drops trailing dots and spaces
-    while s.lower().endswith(EXT):                     # "a.fountain.fountain" -> "a"
-        s = s[:-len(EXT)].strip(" .")
-    s = s[:MAX_STEM].rstrip(" .")
-    if not s:
-        s = default
-    if _is_reserved(s):
-        head, dot, tail = s.partition(".")  # "com1.txt" is the device too: break the part before the dot
-        s = f"{head.rstrip(' ')}_{dot}{tail}"
-    return s
+    # Repeated until stable: truncating can expose a ".fountain" or a trailing dot, and breaking up a
+    # device name can exceed the length, either of which would give a name the workspace then refuses.
+    while True:
+        before = s
+        s = s.strip(" .")                              # Windows drops trailing dots and spaces
+        while s.lower().endswith(EXT):                 # "a.fountain.fountain" -> "a"
+            s = s[:-len(EXT)].strip(" .")
+        s = s[:MAX_STEM]
+        if _is_reserved(s):
+            head, dot, tail = s.partition(".")  # "com1.txt" is the device too: break the part before the dot
+            s = f"{head.rstrip(' ')}_{dot}{tail}"
+        if s == before:
+            return s or default
+
+
+def is_script_id(id_: object) -> bool:
+    """True for a well-formed ``scripts/`` id, whether or not the file exists."""
+    if not isinstance(id_, str):
+        return False
+    folder, _, filename = id_.partition("/")
+    return folder == SCRIPTS_DIR and _valid_filename(filename)
 
 
 def _valid_filename(filename: str) -> bool:
@@ -166,6 +179,15 @@ class Workspace:
 
     def _real_root(self) -> Path:
         return self._root.resolve()
+
+    def identity(self) -> str:
+        """An opaque id of this workspace folder, for data kept outside it. Not reversible to a path by
+        reading it, and the same for any spelling of the folder."""
+        try:
+            root = self._real_root()
+        except OSError:
+            root = self._root.absolute()
+        return hashlib.sha256(os.path.normcase(str(root)).encode("utf-8", "surrogatepass")).hexdigest()[:16]
 
     def _confined(self, path: Path) -> Path:
         resolved = path.resolve()
@@ -267,6 +289,33 @@ class Workspace:
     def path_of(self, id_: str) -> Path:
         """Confined absolute path of an existing file, for handing to a trusted native action (reveal)."""
         return self._existing(id_)
+
+    def reveal_path(self, id_: str) -> Path:
+        """Confined absolute path of an existing workspace file or folder: ``scripts``, ``projects``,
+        ``exports``, a script, a project or one of its files, or an exported PDF."""
+        if id_ in (SCRIPTS_DIR, PROJECTS_DIR, EXPORTS_DIR):
+            path = self._confined(self._root / id_)
+        elif isinstance(id_, str) and id_.startswith(PROJECTS_DIR + "/"):
+            _, path = self._project_ref(id_, ("project", "main", "draft", "part"))
+        elif isinstance(id_, str) and id_.startswith(EXPORTS_DIR + "/"):
+            name = id_[len(EXPORTS_DIR) + 1:]
+            if not name.lower().endswith(".pdf") or not is_valid_name_stem(name[:-4]):
+                raise WorkspaceError("Invalid file id.")
+            path = self._confined(self._root / EXPORTS_DIR / name)
+        else:
+            path = self._path_for(id_)
+        if not path.exists():
+            raise WorkspaceError("That file does not exist.")
+        return path
+
+    def project_exists(self, id_: str) -> bool:
+        """True when ``id_`` names an existing project folder. Takes no lock: the progress store calls
+        this while holding its own."""
+        try:
+            self._project_dir(id_)
+        except WorkspaceError:
+            return False
+        return True
 
     def _existing(self, id_: object) -> Path:
         path = self._path_for(id_)
@@ -480,6 +529,11 @@ class Workspace:
 
     @staticmethod
     def _trash_label(trash: Path, stem: str, ext: str) -> str:
+        # NTFS names stop at 255 UTF-16 units; "<project> - <file>" can pass that with astral characters.
+        # The 30 spare units are for the timestamp and counter below.
+        while len(stem.encode("utf-16-le", "surrogatepass")) // 2 > 255 - 30 - len(ext):
+            stem = stem[:-1]
+        stem = stem.rstrip(" .")
         taken = {p.name.lower() for p in trash.iterdir()}
         if f"{stem}{ext}".lower() not in taken:
             return f"{stem}{ext}"
@@ -547,7 +601,10 @@ class Workspace:
 
     @staticmethod
     def _label(text: object, default: str) -> str:
-        s = sanitize_name(text if isinstance(text, str) else "", default)[:MAX_LABEL].rstrip(" .")
+        s = sanitize_name(text if isinstance(text, str) else "", default)[:MAX_LABEL]
+        # A draft or part name must start with a non-space (any Unicode space), or it is never listed.
+        while s != (t := s.strip().strip(".")):
+            s = t
         return s or default
 
     def _summary(self, p: Path, pid: str, rx: re.Pattern | None = None) -> dict | None:
