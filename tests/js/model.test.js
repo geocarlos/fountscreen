@@ -492,6 +492,16 @@ test('construct flags: centered, lyric, note, boneyard, page break, scene number
 
 // ---- totality, determinism, twins, scale -----------------------------------------
 
+test('notes and boneyards are the arrays of the parse, inline ones included', () => {
+  const parse = parseFountain('A [[n]] b /* x */.\n\nINT. HALL - DAY\n\n[[own line]]\n\n/* gone */');
+  const m = buildModel(parse);
+  assert.equal(m.notes, parse.notes);
+  assert.equal(m.boneyards, parse.boneyards);
+  assert.deepEqual([m.notes.map((n) => n.text), m.boneyards.map((b) => b.text)], [['n', 'own line'], ['x', 'gone']]);
+  const empty = M('');
+  assert.deepEqual([empty.notes, empty.boneyards], [[], []]);
+});
+
 test('empty, refused and odd parse results give an empty model', () => {
   for (const text of ['', '\n\n', '\uFEFF', 'x'.repeat(3 * 1024 * 1024)]) {
     const m = buildModel(parseFountain(text));

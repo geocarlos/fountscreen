@@ -493,11 +493,16 @@ function problem(code, line, message, extra) {
  * @typedef {{level: 'warning', code: string, line: number, col?: number, message: string,
  *   params: object}} ModelProblem
  * @typedef {{titlePage: Element|null, elements: Element[], scenes: Scene[], characters: Character[],
- *   outline: Outline[], dualGroups: DualGroup[], stats: object, problems: ModelProblem[]}} Script
+ *   outline: Outline[], dualGroups: DualGroup[], stats: object, problems: ModelProblem[],
+ *   notes: object[], boneyards: object[]}} Script
  *
  * `Script.elements` is the whole element list of the parse (the same array and objects), so it
  * also holds what is in no scene: the text before the first heading, a script with no headings,
  * a section that closes a scene. Every `elementIndex`, `cueIndex` and `headingIndex` indexes it.
+ *
+ * `Script.notes` and `Script.boneyards` are likewise the parse's own arrays: every note and
+ * boneyard in source order, including those inside a line, which are not in `elements`. The
+ * paginator needs their ranges to leave them off the page.
  *
  * `Script.problems` holds only the MODEL_CODES. A consumer that wants every problem of a text
  * must merge in `parseResult.problems`.
@@ -520,7 +525,7 @@ function problem(code, line, message, extra) {
  * @returns {Script}
  */
 export function buildModel(parseResult) {
-  const { elements, notes } = parseResult;
+  const { elements, notes, boneyards } = parseResult;
   const scenes = buildScenes(elements, notes);
   const groups = buildGroups(elements);
   const byKey = buildCharacters(groups);
@@ -556,6 +561,8 @@ export function buildModel(parseResult) {
   return {
     titlePage: parseResult.titlePage,
     elements,
+    notes,
+    boneyards,
     scenes,
     characters,
     outline: buildOutline(elements),

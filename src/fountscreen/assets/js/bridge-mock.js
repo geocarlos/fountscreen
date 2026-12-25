@@ -362,7 +362,7 @@ function createWorkspace() {
 const defaultSettings = () => ({
   theme: 'auto', zoom: 1, editor_width: 440, workspace_dir: '', reduced_motion: 'auto', ai_model: 'claude-opus-5-5',
   pdf_paper: 'letter',
-  page: { zoom: 1, show_notes: true, show_scene_numbers: 'auto', contd_after_action: false },
+  page: { zoom: 1, show_notes: true, show_scene_numbers: 'auto', contd_after_action: true },
   tableread: { enabled: true, rate: 1, narrator: false, read_headings: false },
   editor: { font_size: 15, show_whitespace: false, wrap: true },
 });

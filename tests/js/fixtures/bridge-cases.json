@@ -134,7 +134,7 @@
   {"call": "progress_reset", "args": [3], "expect": {"ok": false, "error": "The scope must be text."}, "keys": ["error", "ok"]}
 ]},
 {"name": "settings", "steps": [
-  {"call": "settings_update", "args": [{"theme": "dark", "zoom": 9, "editor_width": 512.7, "editor": {"font_size": 99}, "page": {"zoom": 0.1}, "nonsense": 1}], "expect": {"ok": true, "settings": {"theme": "dark", "zoom": 1.5, "editor_width": 512, "editor": {"font_size": 20, "wrap": true}, "page": {"zoom": 0.6}}, "settings_saved": true}, "keys": ["ok", "settings", "settings_saved"]},
+  {"call": "settings_update", "args": [{"theme": "dark", "zoom": 9, "editor_width": 512.7, "editor": {"font_size": 99}, "page": {"zoom": 0.1}, "nonsense": 1}], "expect": {"ok": true, "settings": {"theme": "dark", "zoom": 1.5, "editor_width": 512, "editor": {"font_size": 20, "wrap": true}, "page": {"zoom": 0.6, "contd_after_action": true}}, "settings_saved": true}, "keys": ["ok", "settings", "settings_saved"]},
   {"call": "settings_update", "args": [{"theme": "neon", "reduced_motion": "on"}], "expect": {"ok": true, "settings": {"theme": "dark", "reduced_motion": "on"}}},
   {"call": "settings_update", "args": [{"workspace_dir": "C:\\x"}], "expect": {"ok": false, "error": "The workspace folder is changed with the folder dialog only."}, "keys": ["error", "ok"]},
   {"call": "settings_update", "args": ["dark"], "expect": {"ok": false, "error": "The settings must be an object."}, "keys": ["error", "ok"]},
