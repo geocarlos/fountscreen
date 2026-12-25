@@ -98,7 +98,8 @@ def _payload(payload: Any, op: str, required: tuple[str, ...], optional: tuple[s
         raise ProgressError(f"{op}: payload must be an object")
     unknown = set(payload) - set(required) - set(optional)
     if unknown:
-        raise ProgressError(f"{op}: unexpected field(s): {', '.join(sorted(map(str, unknown)))}")
+        # The names are not echoed: a caller's junk (perhaps script text) must not end up in an error.
+        raise ProgressError(f"{op}: unexpected field(s)")
     missing = [k for k in required if k not in payload]
     if missing:
         raise ProgressError(f"{op}: missing field(s): {', '.join(missing)}")
@@ -193,6 +194,11 @@ class ProgressStore:
         self.unavailable = False   # main file exists but cannot be read: writes refused until load() works
         self.notice = ""
         self.load()
+
+    def set_project_exists(self, project_exists: Callable[[str], bool]) -> None:
+        """Late binding for the bridge, which owns the workspace. Same contract as the constructor's."""
+        with self._lock:
+            self._project_exists = project_exists
 
     # ---- paths -----------------------------------------------------------------------------------
     @property
@@ -345,7 +351,8 @@ class ProgressStore:
         tmp = make_temp_path(self.path)
         bak_tmp = None
         try:
-            tmp.write_text(text, encoding="utf-8")
+            # A project folder name may hold a lone surrogate (NTFS allows it): written as a JSON escape.
+            tmp.write_text(text, encoding="utf-8", errors="backslashreplace")
             if self.path.exists():
                 try:
                     on_disk = self._read_main()
@@ -533,7 +540,7 @@ def _short_text(value: Any, limit: int, what: str) -> str:
     # Control (Cc), format (Cf, e.g. U+202E bidi, U+FEFF), line and paragraph separators (Zl, Zp). ZWNJ and
     # ZWJ (U+200C, U+200D) are allowed: real names in Persian, Hindi and others, and emoji sequences, use them.
     if (not isinstance(value, str) or not value.strip() or len(value.strip()) > limit
-            or any(unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") and c not in "\u200c\u200d"
+            or any(unicodedata.category(c) in ("Cc", "Cf", "Cs", "Zl", "Zp") and c not in "\u200c\u200d"
                    for c in value)):
         raise ProgressError(f"{what} must be a short single-line text (up to {limit} characters)")
     return value.strip()
