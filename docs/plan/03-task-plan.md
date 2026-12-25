@@ -64,7 +64,7 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 | 22 | ContentCompiler | 21 | pipeline |
 | 23 | ContentLint | 13, 17, 22 | pipeline |
 | 24 | TableReadEngine | 11 | engine |
-| 25 | FrontendShellFoundation | 3, 7 | frontend |
+| 25 | FrontendShellFoundation ✅ | 3, 7 | frontend |
 | 26 | EditorAndProblemMarkers | 9, 25 | frontend |
 | 27 | PagePreviewRenderer | 13, 25 | frontend |
 | 28 | WorkbenchComponent | 15, 17, 26, 27 | frontend |
@@ -492,7 +492,7 @@ Pure table-read logic: turns, voice assignment, reader state machine, highlight 
   - No network use, no DOM; `synth` is injected.
 - **Review focus**: async-race probes (stale events, double `start`, `voiceschanged` mid-run); the reader never assumes voice names.
 
-## 25. FrontendShellFoundation
+## 25. FrontendShellFoundation ✅
 App shell, tokens, bridge, bridge mock, core utilities, router. Traces to: app plan 3.3, 9.1, 9.8, 10, 14.2 (shell rows), R9.
 
 - **Depends on**: 3, 7

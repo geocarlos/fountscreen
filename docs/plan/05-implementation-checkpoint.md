@@ -17,20 +17,22 @@ Updated at every implementation stop (handoff `04`, section 1).
 
 | 10 FountainParserConformance | [#8](https://github.com/geocarlos/fountscreen/pull/8) | Merged (`61da1b6`). Round 1 fix: two fixture lines came from the fountain.io sample and were replaced. |
 | 11 FountainModel | [#11](https://github.com/geocarlos/fountscreen/pull/11) | Merged (`b6d39d1`). Round 1 fix: quadratic time on names that differ only in punctuation. |
+| 25 FrontendShellFoundation | [#12](https://github.com/geocarlos/fountscreen/pull/12) | Merged (`3e7c0bd`). Round 1 fixes: hover contrast; the unsaved-work flag had no tests. |
+| Rule change (no task number) | [#13](https://github.com/geocarlos/fountscreen/pull/13) | Merged. The two owner decisions below. `ENGINE_VERSION` 1.0.2. |
 | Parser fix (no task number) | [#10](https://github.com/geocarlos/fountscreen/pull/10) | Merged (`e75248e`). Notes inside emphasis; quadratic time on long whitespace runs. `ENGINE_VERSION` 1.0.1. |
 
 **In progress (2026-12-25):**
-- Task 8 (`feat/python-app-window-launcher`, worktree `-workspace`): implemented, in review.
-- Task 25 (`feat/frontend-shell`, worktree `-progress`): round 1 fixes.
-- Name warning and `FADE IN:` (`fix/name-warning-and-fade-in`, worktree `-parserfix`).
-- Task 12 (`feat/paginator-core`, worktree `-engine`) and task 14 (`feat/checks-registry-core`, worktree `-checks`).
+- Task 8 (`feat/python-app-window-launcher`, worktree `-workspace`): approved at `4b72225`; startup error messages being added.
+- Task 14 (`feat/checks-registry-core`, worktree `-checks`): in review at `a437d28`.
+- Task 12 (`feat/paginator-core`, worktree `-engine`), task 24 (`feat/tableread-engine`, worktree `-parserfix`), task 26 (`feat/editor-problem-markers`, worktree `-progress`): being implemented.
 
-**Resume at:** those, then tasks 24 (unblocked), 13, 15, 26.
+**Resume at:** those, then tasks 13, 15 and 27.
 
 **Owner decisions (2026-12-25), recorded in app plan 5.1 and 5.2:**
 - `CUE_INCONSISTENT` skips names that differ only by a final number and names that are both introduced in capitals.
 - A first line that is only `FADE IN:` is not a title page. An opening `CUT TO:` still is, with `TITLE_PAGE_SUSPECT`.
-- Both go into one follow-up PR after task 11 (branch `fix/name-warning-and-fade-in`, worktree `-parserfix`). Tasks 14 to 16 need it.
+- Both are in PR #13. Text directly below an opening `FADE IN:` makes it a cue (Fountain rule); task 15 could add a hint.
+- **Open:** `MARA SMITH` introduced in capitals also counts as introducing `MARA`, so that pair is silent. Proposal: a name inside a longer name is not an introduction.
 
 ## 2. Decided: real-window CSP result (task 1)
 
@@ -100,6 +102,12 @@ Probe: pywebview 6.2.1, Python 3.14.10, WebView2 Edg/159, the exact app plan 10 
   - `Script.elements` is the parse's own element array (an addition to app plan 5.2). A preamble or a script with no headings is in no scene.
   - `introducedInCaps: false` also covers "never mentioned" and "mentioned only after the first cue" (task 16).
   - `INTERCUT` and `MONTAGE` in action count only in capitals. Use `characterKey(name)` to map a cue element to its character.
+- **Task 25 facts for later tasks:**
+  - Manual check open until task 8 is merged: `uv run fountscreen --preview` shows the shell with the "course not built" notice, and the log has no CSP report.
+  - `npm run smoke` runs the shell in headless Edge under the real CSP; extend it with each frontend task. `tests/js/fixtures/bridge-cases.json` runs against both the mock and the real Api: add a case for every new bridge rule.
+  - Task 26 makes `openDialog` without `cancelValue` neutral. Tasks 28 and 35: `beforeunload`, a hung autosave call (warn the user), history after a refused Back.
+  - Task 30 must put the settings returned by `choose_workspace` into the store.
+  - No "Projects" entry in the top bar (app plan 9.1 lists one); projects open from My Scripts.
 
 ## 4. Process notes
 
