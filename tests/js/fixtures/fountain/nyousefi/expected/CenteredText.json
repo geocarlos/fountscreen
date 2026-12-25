@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/CenteredText.fountain, expected types from CenteredTests.m",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "elements": [
+    {"type": "centered", "text": "Centered", "upstream": {"index": 0, "type": "Action"}},
+    {"type": "transition", "text": "Not centered", "upstream": {"index": 1, "type": "Transition"}},
+    {"type": "centered", "text": "No space", "upstream": {"index": 2, "type": "Action"}},
+    {"type": "centered", "text": "Lots of Space", "upstream": {"index": 3, "type": "Action"}}
+  ]
+}

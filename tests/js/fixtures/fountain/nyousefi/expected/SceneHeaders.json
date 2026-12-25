@@ -1,0 +1,25 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/SceneHeaders.fountain, expected types from SceneHeaderTests.m",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "elements": [
+    {"type": "scene_heading", "upstream": {"index": 0, "type": "Scene Heading"}},
+    {"type": "scene_heading", "upstream": {"index": 1, "type": "Scene Heading"}},
+    {"type": "scene_heading", "upstream": {"index": 2, "type": "Scene Heading"}},
+    {"type": "scene_heading", "upstream": {"index": 3, "type": "Scene Heading"}},
+    {"type": "scene_heading", "upstream": {"index": 4, "type": "Scene Heading"}},
+    {"type": "scene_heading"},
+    {"type": "scene_heading", "upstream": {"index": 6, "type": "Scene Heading"}},
+    {"type": "action", "upstream": {"index": 7, "type": "Scene Heading"}, "spec": "Spec wins: the heading prefixes are INT, EXT, EST, INT./EXT, INT/EXT and I/E. \"I./E.\" is not one of them; the reference parser accepts it."},
+    {"type": "scene_heading", "upstream": {"index": 8, "type": "Scene Heading"}},
+    {"type": "scene_heading", "spec": "Not asserted upstream. Spec: INT or EXT followed by a space starts a scene heading."},
+    {"type": "scene_heading", "spec": "Not asserted upstream. Spec: INT or EXT followed by a space starts a scene heading."},
+    {"type": "scene_heading", "upstream": {"index": 11, "type": "Scene Heading"}},
+    {"type": "scene_heading", "upstream": {"index": 12, "type": "Scene Heading"}},
+    {"type": "scene_heading", "upstream": {"index": 13, "type": "Scene Heading"}},
+    {"type": "scene_heading", "upstream": {"index": 14, "type": "Scene Heading"}},
+    {"type": "action", "upstreamNot": {"index": 15, "type": "Scene Heading"}},
+    {"type": "action", "text": "INT. HOUSE - DAY\nEXT. HOUSE - DAY", "upstreamNot": {"index": 16, "type": "Scene Heading"}},
+    {"type": "action", "upstreamNot": {"index": 17, "type": "Scene Heading"}},
+    {"type": "scene_heading", "upstream": {"index": 18, "type": "Scene Heading"}}
+  ]
+}

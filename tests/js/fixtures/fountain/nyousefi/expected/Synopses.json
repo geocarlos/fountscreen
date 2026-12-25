@@ -1,0 +1,12 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/Synopses.fountain, expected types from SynopsisTests.m",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "elements": [
+    {"type": "section"},
+    {"type": "synopsis", "upstream": {"index": 1, "type": "Synopsis"}},
+    {"type": "section"},
+    {"type": "synopsis", "upstream": {"index": 3, "type": "Synopsis"}},
+    {"type": "section"},
+    {"type": "synopsis", "upstream": {"index": 5, "type": "Synopsis"}}
+  ]
+}

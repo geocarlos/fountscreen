@@ -1,0 +1,14 @@
+/*
+Ported from nyousefi/Fountain, FountainTests/Notes.fountain
+https://github.com/nyousefi/Fountain
+MIT License. Copyright (c) 2012 Nima Yousefi & John August. Full text: THIRD-PARTY-NOTICES.md
+The test loader removes this block before parsing.
+*/
+A line.
+
+[[A note.]]
+
+[[This line spans
+  multiple lines.]]
+
+This is an [[internal]] note.

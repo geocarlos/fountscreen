@@ -1,0 +1,13 @@
+/*
+Ported from nyousefi/Fountain, FountainTests/CenteredText.fountain
+https://github.com/nyousefi/Fountain
+MIT License. Copyright (c) 2012 Nima Yousefi & John August. Full text: THIRD-PARTY-NOTICES.md
+The test loader removes this block before parsing.
+*/
+> Centered <
+
+> Not centered
+
+>No space<
+
+>      Lots of Space		<

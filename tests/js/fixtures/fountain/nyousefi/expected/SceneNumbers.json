@@ -1,0 +1,13 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/SceneNumbers.fountain, expected types from SceneNumberTests.m; the year in the last heading is changed from upstream",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "elements": [
+    {"type": "scene_heading", "sceneNumber": "1", "text": "INT. HOUSE - DAY", "upstream": {"index": 0, "type": "Scene Heading"}},
+    {"type": "scene_heading", "sceneNumber": "1A", "text": "INT. HOUSE - DAY", "upstream": {"index": 1, "type": "Scene Heading"}},
+    {"type": "scene_heading", "sceneNumber": "1a", "text": "INT. HOUSE - DAY", "upstream": {"index": 2, "type": "Scene Heading"}},
+    {"type": "scene_heading", "sceneNumber": "A1", "text": "INT. HOUSE - DAY", "upstream": {"index": 3, "type": "Scene Heading"}},
+    {"type": "scene_heading", "sceneNumber": "I-1-A", "text": "INT. HOUSE - DAY", "upstream": {"index": 4, "type": "Scene Heading"}},
+    {"type": "scene_heading", "sceneNumber": "1.", "text": "INT. HOUSE - DAY", "upstream": {"index": 5, "type": "Scene Heading"}},
+    {"type": "scene_heading", "sceneNumber": "110A", "text": "INT. HOUSE - DAY - FLASHBACK (1987)", "upstream": {"index": 6, "type": "Scene Heading"}}
+  ]
+}

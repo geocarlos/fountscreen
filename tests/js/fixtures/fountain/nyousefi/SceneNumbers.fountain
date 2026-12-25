@@ -1,0 +1,20 @@
+/*
+Ported from nyousefi/Fountain, FountainTests/SceneNumbers.fountain
+https://github.com/nyousefi/Fountain
+MIT License. Copyright (c) 2012 Nima Yousefi & John August. Full text: THIRD-PARTY-NOTICES.md
+Changed from upstream: the year in the last heading.
+The test loader removes this block before parsing.
+*/
+INT. HOUSE - DAY #1#
+
+INT. HOUSE - DAY #1A#
+
+INT. HOUSE - DAY #1a#
+
+INT. HOUSE - DAY #A1#
+
+INT. HOUSE - DAY #I-1-A#
+
+INT. HOUSE - DAY #1.#
+
+INT. HOUSE - DAY - FLASHBACK (1987) #110A#

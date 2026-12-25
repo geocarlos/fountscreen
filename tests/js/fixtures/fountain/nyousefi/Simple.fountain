@@ -1,0 +1,59 @@
+/*
+Ported from nyousefi/Fountain, FountainTests/Simple.fountain
+https://github.com/nyousefi/Fountain
+MIT License. Copyright (c) 2012 Nima Yousefi & John August. Full text: THIRD-PARTY-NOTICES.md
+Changed from upstream: one forced transition and one action line are replaced with original wording.
+The test loader removes this block before parsing.
+*/
+Title: A Simple Script
+Author: Nima Yousefi
+Draft date: 2/1/2012
+
+
+FADE IN:
+
+INT. OFFICE - MORNING
+
+A MAN sits alone at his desk.
+
+MAN (V.O.)
+(passionately)
+I'm writing.
+
+====
+
+ext. house - day
+
+Another scene.
+
+> Wipe to Grey.
+
+> THE END <
+
+[[Comment]]
+
+= Synopsis
+
+/*
+This text is in the boneyard.
+*/
+
+# Section 1
+
+This is in section one.
+
+## Section 1-1
+
+This should be at a higher depth than the previous section.
+
+.FORCED SCENE HEADING
+
+... Not a forced scene heading
+
+/* Boneyard 2 */
+
+Dana tosses the envelope onto the desk, grabs the telephone and stabs memory button #1...
+
+[[The following should not be considered a transition because it ends with one or more spaces.]]
+
+CUT TO:<SP1>

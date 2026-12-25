@@ -1,0 +1,17 @@
+/*
+Ported from nyousefi/Fountain, FountainTests/Boneyard.fountain
+https://github.com/nyousefi/Fountain
+MIT License. Copyright (c) 2012 Nima Yousefi & John August. Full text: THIRD-PARTY-NOTICES.md
+The test loader removes this block before parsing.
+*/
+A line of action.
+
+/* This is an inline Boneyard. */
+
+/*<SP1>
+This is a
+multi-line<SP1>
+Boneyard.<SP1>
+*/
+
+This is an /* internal */ boneyard.

@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/Notes.fountain, expected types from NoteTests.m",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "elements": [
+    {"type": "action"},
+    {"type": "note", "text": "A note.", "upstream": {"index": 1, "type": "Comment"}},
+    {"type": "note"},
+    {"type": "action"}
+  ]
+}

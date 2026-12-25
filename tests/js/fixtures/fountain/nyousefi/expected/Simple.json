@@ -1,0 +1,45 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/Simple.fountain, expected types from FNScriptTests.m (title page only); two lines are replaced with original wording",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "titlePage": [
+    [
+      "Title",
+      "A Simple Script"
+    ],
+    [
+      "Author",
+      "Nima Yousefi"
+    ],
+    [
+      "Draft date",
+      "2/1/2012"
+    ]
+  ],
+  "elements": [
+    {"type": "title_page"},
+    {"type": "action", "text": "FADE IN:"},
+    {"type": "scene_heading"},
+    {"type": "action"},
+    {"type": "character"},
+    {"type": "parenthetical"},
+    {"type": "dialogue"},
+    {"type": "page_break"},
+    {"type": "scene_heading"},
+    {"type": "action"},
+    {"type": "transition"},
+    {"type": "centered"},
+    {"type": "note"},
+    {"type": "synopsis"},
+    {"type": "boneyard"},
+    {"type": "section", "depth": 1},
+    {"type": "action"},
+    {"type": "section", "depth": 2},
+    {"type": "action"},
+    {"type": "scene_heading"},
+    {"type": "action"},
+    {"type": "boneyard"},
+    {"type": "action"},
+    {"type": "note"},
+    {"type": "action", "text": "CUT TO:"}
+  ]
+}
