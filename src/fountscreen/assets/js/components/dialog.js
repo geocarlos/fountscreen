@@ -32,8 +32,9 @@ export function cancelDialogs() {
 
 /**
  * @param {{title:string, body?:string, input?:{label:string, value?:string, maxLength?:number}, buttons:DialogButton[],
- *   cancelValue?:string, cls?:string}} opts `cancelValue` is the result of Escape (default: the first button's value)
- * @returns {Promise<{value:string, text:string}>} `text` is the field's content ('' without a field)
+ *   cancelValue?:string, cls?:string}} opts `cancelValue` is the result of Escape and of `cancelDialogs`; without it
+ *   that result is `null`, never a button's value
+ * @returns {Promise<{value:string|null, text:string}>} `text` is the field's content ('' without a field)
  */
 export function openDialog({ title, body, input, buttons, cancelValue, cls = 'confirm' }) {
   return new Promise((resolve) => {
@@ -69,7 +70,7 @@ export function openDialog({ title, body, input, buttons, cancelValue, cls = 'co
     const attrs = { role: input ? 'dialog' : 'alertdialog', 'aria-labelledby': titleId };
     if (body) attrs['aria-describedby'] = bodyId;
     const dialog = h('dialog', { cls, attrs }, ...parts);
-    const escape = cancelValue !== undefined ? cancelValue : buttons[0].value;
+    const escape = cancelValue !== undefined ? cancelValue : null;
     dialog.addEventListener('cancel', (e) => { e.preventDefault(); finish(escape); }); // Escape
     const untrack = trackDialog(() => finish(escape));
     document.body.append(dialog);

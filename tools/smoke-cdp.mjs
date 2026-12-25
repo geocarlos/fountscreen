@@ -213,6 +213,202 @@ try {
   await size(1280, 800);
   check(await violations() === '', 'no policy violation so far');
 
+  // The editor, mounted here by the script (no view uses it until task 28): real keys, undo and layout.
+  const ta = 'window.__ed.textarea';
+  const value = () => run('window.__ed.getValue()');
+  // modifiers: 2 Ctrl, 8 Shift. `commands` asks the browser for the editing command a real key would run.
+  const press = async (k, code, vk, modifiers = 0, commands) => {
+    await page.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: k, code, windowsVirtualKeyCode: vk, modifiers, commands });
+    await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk, modifiers });
+  };
+  const undo = () => press('z', 'KeyZ', 90, 2, ['undo']);
+  const type = (text) => page.send('Input.insertText', { text });
+  const select = (a, b = a) => run(`${ta}.focus(); ${ta}.setSelectionRange(${a}, ${b})`);
+  const load = (text, options = {}) => run(`window.__ed.setValue(${JSON.stringify(text)}, ${JSON.stringify(options)}); ${ta}.focus()`);
+  await go('#/sandbox');
+  await run(`(async () => {
+    const { createEditor } = await import('./js/editor/editor.js');
+    const host = document.createElement('div');
+    host.style.setProperty('height', '480px');
+    document.querySelector('#main').replaceChildren(host);
+    window.__calls = { change: [], check: [], save: [] };
+    window.__ed = createEditor(host, {
+      analyze: (text) => ({ seen: text }),
+      onChange: (text) => window.__calls.change.push(text),
+      onCheck: (run) => window.__calls.check.push([run.text, run.result.seen]),
+      onSave: (run) => window.__calls.save.push([run.text, run.result.seen]),
+    });
+  })()`);
+  const said = () => run('document.querySelector(".ed-here").textContent');
+  // Callbacks: every edit is reported (autosave will hang on it); Check and Save get the text of this very moment.
+  await load('a');
+  await select(1);
+  await run('window.__calls.change.length = 0');
+  await type('b');
+  await press('Enter', 'Enter', 13, 2);
+  await press('s', 'KeyS', 83, 2);
+  await undo();
+  check(await run('JSON.stringify(window.__calls)') === JSON.stringify({ change: ['ab', 'a'], check: [['ab', 'ab']], save: [['ab', 'ab']] }),
+    'editor: onChange reports each edit and undo; Ctrl+Enter and Ctrl+S carry the current text before the debounce ran');
+  await load('word');
+  check(await run('window.__calls.change.length') === 2, 'editor: loading a document is not a change');
+
+  // A refused action says why, and the message stays after the key is let go.
+  await select(4);
+  await press('b', 'KeyB', 66, 2);
+  await sleep(150);
+  check(await said() === 'Select some text on a line first.', 'editor: a refusal stays on screen after the key is released');
+  await press('ArrowLeft', 'ArrowLeft', 37);
+  check(await said() === '', 'editor: and goes when the caret moves');
+
+  // Read-only, the size warning, and no edit of ours while an IME composes.
+  await run('window.__ed.setReadOnly(true); window.__calls.change.length = 0');
+  await select(0, 4);
+  await press('b', 'KeyB', 66, 2);
+  await press('Tab', 'Tab', 9);
+  await select(0);
+  await key('x', 'KeyX', 88, 'x');
+  check(await value() === 'word' && await run('window.__calls.change.length === 0 && window.__ed.insertText("y") === false'), 'editor: read-only takes no edit');
+  await run('window.__ed.setReadOnly(false)');
+  await load('x'.repeat(600000));
+  check(await run('/larger than 500 KB/.test(document.querySelector(".ed-size").textContent)'), 'editor: a very large script is warned about');
+  await load('ab');
+  check(await run('document.querySelector(".ed-size").textContent') === '', 'editor: and the warning goes with it');
+  const warned = () => run('document.querySelector(".ed-size").textContent !== ""');
+  await load(`${'x'.repeat(99)}\n`.repeat(5120)); // exactly the limit
+  await select(512000);
+  const atLimit = await warned();
+  await type('y');
+  const past = await warned();
+  await undo();
+  check(!atLimit && past && !await warned(), 'editor: the warning comes when typing crosses the limit, and goes with undo');
+  await load('ab');
+  await select(2);
+  await page.send('Input.imeSetComposition', { text: 'ka', selectionStart: 2, selectionEnd: 2 });
+  check(await run('window.__ed.insertText("!")') === false && await value() === 'abka', 'editor: no edit of its own during a composition');
+  await type('K');
+  const odd = 'BOB\n\u0020\u0020\ntab\there  \u2028sep \u{1F600} \uD800 end';
+  await load(odd.replaceAll('\n', '\r\n'));
+  await select(0);
+  await type('Z');
+  await undo();
+  check(await value() === odd, 'editor: CRLF input is held as LF and every other character survives typing and undo');
+  for (const [name, k, code, vk, mods, expected] of [
+    ['Ctrl+B', 'b', 'KeyB', 66, 2, 'one **two**\n  '], ['Ctrl+I', 'i', 'KeyI', 73, 2, 'one *two*\n  '],
+    ['Ctrl+U', 'u', 'KeyU', 85, 2, 'one _two_\n  '], ['Ctrl+/', '/', 'Slash', 191, 2, '[[one two]]\n  '],
+    ['Ctrl+Shift+Enter', 'Enter', 'Enter', 13, 10, 'one two\n\n===\n\n  '], ['Tab', 'Tab', 'Tab', 9, 0, 'one     \n  '],
+  ]) {
+    await load('one two\n  ');
+    await select(4, 7);
+    await press(k, code, vk, mods);
+    const after = await value();
+    await undo();
+    check(after === expected && await value() === 'one two\n  ', `editor: ${name} edits and one undo takes it back`);
+  }
+  await select(4, 7);
+  await press('b', 'KeyB', 66, 3);
+  check(await value() === 'one two\n  ', 'editor: AltGr (Ctrl+Alt) is not a shortcut');
+  await load('abc');
+  await select(3);
+  await type('def');
+  await load('new document');
+  await undo();
+  check(await value() === 'new document', 'editor: undo cannot reach into the document loaded before');
+  await select(0);
+  await press('Escape', 'Escape', 27);
+  await press('Tab', 'Tab', 9);
+  check(await run(`document.activeElement !== ${ta}`) && await value() === 'new document', 'editor: Esc then Tab leaves the editor');
+  await select(0);
+  await press('m', 'KeyM', 77, 2);
+  await press('Tab', 'Tab', 9);
+  check(await run(`document.activeElement !== ${ta}`), 'editor: Ctrl+M then Tab leaves the editor');
+  await load('ab');
+  await select(2);
+  await page.send('Input.imeSetComposition', { text: 'ka', selectionStart: 2, selectionEnd: 2 });
+  await press('b', 'KeyB', 66, 2);
+  await sleep(200);
+  await type('\u304b');
+  check(await value() === 'ab\u304b', 'editor: an IME composition is not disturbed');
+
+  const lockedText = 'free\nLOCKED\nmore';
+  await load(lockedText, { lockedLines: [2] });
+  const intact = async (what) => check(await value() === lockedText, `editor: a locked line survives ${what}`);
+  const layer = () => run(`[...${ta}.previousElementSibling.children].map((c) => c.textContent).join('\\n')`);
+  await select(7);
+  await type('x');
+  await intact('typing');
+  await select(5);
+  await press('Backspace', 'Backspace', 8);
+  await intact('a join by Backspace');
+  await select(0, lockedText.length);
+  await type('x');
+  await intact('select all and type');
+  await run('document.execCommand("cut")');
+  await intact('cut');
+  await select(12);
+  await press('Backspace', 'Backspace', 8, 2);
+  await intact('a word delete');
+  await select(7);
+  await page.send('Input.imeSetComposition', { text: 'ka', selectionStart: 2, selectionEnd: 2 });
+  await type('KKK');
+  await intact('an IME composition');
+  check(await layer() === lockedText, 'editor: and the line layer does not keep the refused composition');
+  await select(7);
+  await key('x', 'KeyX', 88, 'x');
+  check(await said() === 'That line is locked, so it was not changed.', 'editor: a locked line says why after a real key');
+  await intact('a real key press');
+  check(await run(`['dragstart', 'dragover', 'drop'].every((type) => !${ta}.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() })))`),
+    'editor: dragging and dropping are blocked while lines are locked');
+  await page.send('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] });
+  await run('navigator.clipboard.writeText("CLIP\\r\\nTWO")');
+  await select(7);
+  await press('v', 'KeyV', 86, 2, ['paste']);
+  await intact('paste');
+  await load('free\nLOCKED', { lockedLines: [2] });
+  await select(11);
+  await press('Enter', 'Enter', 13, 0, ['insertNewline']);
+  await type('more');
+  check(await value() === 'free\nLOCKED\nmore', 'editor: a line can be added after a locked last line');
+  await undo();
+  await undo();
+  check(await value() === 'free\nLOCKED', 'editor: and undone');
+  await load('free\nLOCKED', { lockedLines: [] });
+  check(await run(`${ta}.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true }))`), 'editor: without locks dragging is the browser\'s');
+  await select(9);
+  await type('!');
+  await run('window.__ed.setLockedLines([2])');
+  await undo();
+  check(await value() === 'free\nLOCK!ED', 'editor: undo cannot change a line that is locked now');
+
+  // The line blocks and the textarea wrap alike, whatever the characters and the zoom.
+  const hard = ['word '.repeat(60), 'x'.repeat(300), `spaces${' '.repeat(120)}`, '\u{1F600} '.repeat(60), '\u6f22\u5b57'.repeat(90), '\t\ty '.repeat(60), 'a\u2028b', '  ', ''].join('\n');
+  const heights = () => run(`(() => { const t = ${ta}; const m = t.previousElementSibling; t.style.setProperty('height', '0px'); const h = t.scrollHeight; t.style.removeProperty('height'); return [h, Math.round(m.getBoundingClientRect().height)]; })()`);
+  await load(hard);
+  for (const [w, scale] of [[1280, '1'], [640, '1.5']]) {
+    await size(w, 800);
+    await run(`document.documentElement.style.setProperty('--ui-scale', '${scale}')`);
+    const [a, b] = await heights();
+    check(Math.abs(a - b) <= 1, `editor: numbers and text stay aligned at ${w}px, zoom ${scale} (${a}/${b})`);
+    await shot(`editor-${w}`);
+  }
+  await size(1280, 800);
+  await run(`document.documentElement.style.setProperty('--ui-scale', '1'); window.__ed.setWrap(false)`);
+  await load(hard);
+  await select(0);
+  await press('End', 'End', 35);
+  check(await run(`${ta}.closest('.ed-scroll').scrollLeft > 0 && ${ta}.scrollLeft === 0`), 'editor: without wrapping the view follows the caret');
+  await run(`window.__ed.setWrap(true); window.__ed.setModel({ markers: [{ line: 1, col: 0, length: 4, severity: 'error', message: 'Example problem' }, { line: 99, severity: 'error', message: 'gone' }], titlePage: { from: 1, to: 2 } })`);
+  check(await run('document.querySelectorAll(".ed-line--error").length === 1 && /Line 1, error: Example problem/.test(document.querySelector(".ed .sr-only").textContent)'), 'editor: a problem is shown in the gutter and in words');
+  await shot('editor-marks');
+
+  // One keystroke in a script of about 120 pages.
+  await run(`window.__ed.setValue('INT. KITCHEN - DAY\\n\\nThe kettle boils while nobody watches it, and the window fogs over.\\n\\nALEX\\nPut the kettle on.\\n\\n'.repeat(940))`);
+  await select(100);
+  await sleep(300);
+  const ms = await run(`(async () => { const times = []; for (let i = 0; i < 5; i++) { const start = performance.now(); document.execCommand('insertText', false, 'a'); await new Promise((r) => requestAnimationFrame(() => setTimeout(r))); times.push(performance.now() - start); } return Math.round(times.sort((a, b) => a - b)[2]); })()`);
+  check(ms < 250, `editor: a keystroke in a 120-page script reaches the screen in ${ms} ms`);
+  await run('window.__ed.destroy()');
+
   // Recovery notice and read-only warnings.
   await open('?mock=1&notice=1&readonly=1&preview=1');
   check(await run('!!document.querySelector("#notices [role=alert]") && document.querySelectorAll("#notices .notice").length === 4'), 'preview, mock, recovery and read-only notices show');

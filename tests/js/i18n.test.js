@@ -25,6 +25,7 @@ const BUILT = [
   'settings.theme.label', 'settings.reduced_motion.label',
   ...['home', 'sandbox', 'library', 'prompts', 'cheatsheet', 'settings'].map((v) => `view.${v}.title`),
   ...['sandbox', 'library', 'project', 'prompts', 'cheatsheet'].map((v) => `view.${v}.body`),
+  ...['error', 'info', 'warning'].map((v) => `editor.severity.${v}`),
 ];
 
 test('every string key used by the shell exists, and every string is used', () => {
