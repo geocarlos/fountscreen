@@ -1,0 +1,135 @@
+/* Design tokens (M's palette). The theme follows data-theme: "light", "dark", or "auto" (the system). Text pairs are
+ * >= 4.5:1 and UI/focus colours >= 3:1 (tools/a11y-contrast.mjs, tests/js/contrast.test.js). The dark block appears
+ * twice and the test keeps the two copies identical. --paper, --ink and the --page-* marks are fixed: the page preview
+ * is white paper with black ink in both themes (owner decision, app plan 9.2).
+ *
+ * UI font: Plus Jakarta Sans, SIL Open Font License 1.1 (fonts/OFL.txt, THIRD-PARTY-NOTICES.md). */
+
+@font-face {
+  font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url("fonts/PlusJakartaSans-VariableFont_wght.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f8f6f1;
+  --surface-2: #f1ede4;
+  --bar: #f4f1ea;
+  --text: #14213a;
+  --text-muted: #4a5670;
+  --accent: #c43000;
+  --accent-fill: #d63a00;
+  --accent-fill-hover: #b83200;
+  --on-accent: #ffffff;
+  --brand: #f55322;
+  --border-ui: #6b7891;
+  --border-soft: #e2ddd2;
+  --focus: #5b1ee1;
+  --danger: #8f0e2c;
+  --success: #0b6b63;
+  --warning: #8a5a00;
+  /* The page is white paper with black ink in BOTH themes: no other block may redeclare these. */
+  --paper: #ffffff;
+  --ink: #111111;
+  --page-muted: #555f70;
+  --page-read: #ffe58a;
+  --page-caret: #dbe9ff;
+  --page-error: #b00020;
+  --page-warn: #8a5a00;
+  --page-info: #1f5fbf;
+  --page-focus: #5b1ee1;
+  --mark: #d63a00;
+  --tone-def: #7444d6;
+  --tone-tip: #8a5a00;
+  --tone-intro: #0b7a71;
+  --on-tone: #ffffff;
+  --tint-def: #eee8f1;
+  --tint-tip: #f1e8d9;
+  --tint-intro: #e1ebe6;
+  --hue-1: #0b7a71;
+  --hue-2: #b06e00;
+  --hue-3: #c8364a;
+  --hue-4: #7444d6;
+  --hue-5: #1677a8;
+  --hue-6: #4d7c1a;
+
+  --font-ui: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: Consolas, "Cascadia Mono", monospace;
+  --radius: 8px;
+  --gap: 12px;
+  --target: max(32px, 2rem);
+  --ui-scale: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    color-scheme: dark;
+    --bg: #0e1726;
+    --surface: #17243b;
+    --surface-2: #1f2f4b;
+    --bar: #121e33;
+    --text: #f4f1ea;
+    --text-muted: #9fb1c9;
+    --accent: #ffb703;
+    --accent-fill: #ffb703;
+    --accent-fill-hover: #ffca3a;
+    --on-accent: #0e1726;
+    --brand: #ff5722;
+    --border-ui: #7387a6;
+    --border-soft: #2a3b59;
+    --focus: #b388ff;
+    --danger: #ff6b6b;
+    --success: #2ec4b6;
+    --warning: #ffd166;
+    --mark: #ffb703;
+    --tone-def: #b388ff;
+    --tone-tip: #ffb703;
+    --tone-intro: #2ec4b6;
+    --on-tone: #0e1726;
+    --tint-def: #2d3256;
+    --tint-tip: #3c3c32;
+    --tint-intro: #1a3a4c;
+    --hue-1: #2ec4b6;
+    --hue-2: #ffb703;
+    --hue-3: #ff6b6b;
+    --hue-4: #b388ff;
+    --hue-5: #4cc9f0;
+    --hue-6: #b5e48c;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1726;
+  --surface: #17243b;
+  --surface-2: #1f2f4b;
+  --bar: #121e33;
+  --text: #f4f1ea;
+  --text-muted: #9fb1c9;
+  --accent: #ffb703;
+  --accent-fill: #ffb703;
+  --accent-fill-hover: #ffca3a;
+  --on-accent: #0e1726;
+  --brand: #ff5722;
+  --border-ui: #7387a6;
+  --border-soft: #2a3b59;
+  --focus: #b388ff;
+  --danger: #ff6b6b;
+  --success: #2ec4b6;
+  --warning: #ffd166;
+  --mark: #ffb703;
+  --tone-def: #b388ff;
+  --tone-tip: #ffb703;
+  --tone-intro: #2ec4b6;
+  --on-tone: #0e1726;
+  --tint-def: #2d3256;
+  --tint-tip: #3c3c32;
+  --tint-intro: #1a3a4c;
+  --hue-1: #2ec4b6;
+  --hue-2: #ffb703;
+  --hue-3: #ff6b6b;
+  --hue-4: #b388ff;
+  --hue-5: #4cc9f0;
+  --hue-6: #b5e48c;
+}
