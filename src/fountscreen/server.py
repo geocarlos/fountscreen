@@ -39,12 +39,17 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' 
 CONTENT_PREFIX = "content/"
 
 
+class _HTTPServer(ThreadingHTTPServer):
+    # The page asks for many modules at once; the default backlog of 5 can refuse some of them.
+    request_queue_size = 128
+
+
 class AppServer:
     def __init__(self, content_root: Path | str | None = None) -> None:
         self.token = secrets.token_urlsafe(16)
         self._content_root = Path(content_root) if content_root is not None else None
         handler = type("Handler", (_Handler,), {"app": self})
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        self.httpd = _HTTPServer(("127.0.0.1", 0), handler)
         self.httpd.daemon_threads = True
         self.port = self.httpd.server_address[1]
         self.thread = threading.Thread(target=self.httpd.serve_forever, name="fountscreen-http", daemon=True)

@@ -1,5 +1,6 @@
 import http.client
 import os
+import socket
 import subprocess
 import tempfile
 import unittest
@@ -199,6 +200,17 @@ class ServerTests(unittest.TestCase):
         for host in ("evil.example", f"evil.example:{port}", "127.0.0.1", f"127.0.0.1:{port + 1}", ""):
             with self.subTest(host=host):
                 self.assertEqual(self.get(self.url(), host=host)[0], 403)
+
+    def test_a_burst_of_connections_waits_instead_of_being_refused(self):
+        app = AppServer()  # not started: nothing accepts, so every connection stays in the backlog
+        clients = []
+        try:
+            for _ in range(40):
+                clients.append(socket.create_connection(app.httpd.server_address, timeout=2))
+        finally:
+            for client in clients:
+                client.close()
+            app.stop()
 
     def test_stop_before_start_is_prompt_and_releases_port(self):
         app = AppServer()
