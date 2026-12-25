@@ -2,7 +2,7 @@
 
 Updated at every implementation stop (handoff `04`, section 1).
 
-## 1. Status (2026-12-19)
+## 1. Status (2026-12-25)
 
 | Task | PR | State |
 |---|---|---|
@@ -12,9 +12,19 @@ Updated at every implementation stop (handoff `04`, section 1).
 | 4 PythonWorkspaceScripts | [#4](https://github.com/geocarlos/fountscreen/pull/4) | Merged (`8751351`). Round 1 fixes: unpaired surrogates raised a raw error; a new-file save could replace a file another process created meanwhile. |
 | 5 PythonWorkspaceProjects | [#5](https://github.com/geocarlos/fountscreen/pull/5) | Merged (`c34a000`). Round 1 fixes: `a.fountain.fountain` made an unopenable project; a join of blank parts could blank the main file; the half-joined test was a substring match (now a suffix match). |
 | 6 PythonProgressStore | [#7](https://github.com/geocarlos/fountscreen/pull/7) | Merged (`020ba7d`). Approved with non-blocking findings; fixed: huge-int `OverflowError`, a newer-schema main written after load was overwritten at save. |
+| 7 PythonApiBridge | [#9](https://github.com/geocarlos/fountscreen/pull/9) | Merged (`c025c2c`). Round 1 fix: names with control characters made files that no bridge method could open again. |
 | 9 FountainParserCore | [#6](https://github.com/geocarlos/fountscreen/pull/6) | Merged (`169b868`). Round 1 fixes: quadratic hostile inputs, dual `^` chain. Round 2 fix: U+2028/U+2029 in a line made `.` patterns fail and the whole parse fell back to `PARSER_INTERNAL` (all such patterns now use the `s` flag; the fuzz fails on `PARSER_INTERNAL`). |
 
-**Resume at:** task 7 (PythonApiBridge, now unblocked) and the engine chain: tasks 10 and 11 (both depend only on 9). Tasks 25 to 30 can start once tasks 3 and 7 are on `main`.
+| 10 FountainParserConformance | [#8](https://github.com/geocarlos/fountscreen/pull/8) | Merged (`61da1b6`). Round 1 fix: two fixture lines came from the fountain.io sample and were replaced. |
+| Parser fix (no task number) | [#10](https://github.com/geocarlos/fountscreen/pull/10) | Merged (`e75248e`). Notes inside emphasis; quadratic time on long whitespace runs. `ENGINE_VERSION` 1.0.1. |
+
+**In progress (2026-12-25):** task 11 (`feat/fountain-model`, worktree `-engine`, second review), task 8 (`feat/python-app-window-launcher`, worktree `-workspace`), task 25 (`feat/frontend-shell`, worktree `-progress`).
+
+**Resume at:** those three, then tasks 12, 14 and 24 (they need task 11).
+
+**Open owner decisions:**
+- `CUE_INCONSISTENT` (before task 16): the rule also flags different characters such as `GUARD 1`/`GUARD 2`, `DAN`/`DANA`, `MARK`/`MARY`. Proposal: skip pairs that differ only by a final number, or that are both introduced in capitals.
+- A script that opens with `FADE IN:` or `CUT TO:` reads as a title page with `TITLE_PAGE_SUSPECT` (app plan 5.1). Proposal: treat an opening `FADE IN:` as a normal line.
 
 ## 2. Decided: real-window CSP result (task 1)
 
@@ -69,12 +79,20 @@ Probe: pywebview 6.2.1, Python 3.14.10, WebView2 Edg/159, the exact app plan 10 
   - Only `reset("all")` makes a dedicated safety copy; scoped resets rely on the `.bak`.
   - Follow-up: unify `workspace.is_valid_name_stem` (used for capstone ids) with the project-name rule of task 5 (it accepts Cf characters and names ending in `.fountain`; harmless because `project_exists` says not found).
 - **Task 9 facts for later tasks:**
-  - Follow-up (user-visible): a note inside emphasis breaks it (`Hello *there [[n]] you*` gives no italic and `EMPH_UNCLOSED`); boneyards are space-masked for the emphasis scan and notes are not. Fix before the editor and page tasks (12, 26, 27) rely on runs.
+  - Notes inside emphasis were fixed in PR #10. Notes are masked with U+FFFC for the emphasis scan and carry no style.
   - The 2 MB limit counts the BOM; a page break between speakers makes `^` report `DUAL_NO_PREV` (kept).
   - Fuzz replay: `FOUNTAIN_FUZZ_SEED=<n> FOUNTAIN_FUZZ_ROUNDS=<n> node --test tests/js/parser-fuzz.test.js`.
+- **Task 7 facts for later tasks:**
+  - Differences from app plan 3.2 (update 3.2 when it is next edited): four `autosave_*` methods (C8); `script_save` and `project_save` take `overwrite=False`, and the deliberate overwrite is `base: null` plus `overwrite: true` (a null base alone is refused, because pywebview turns `undefined` into null); `project_read` also accepts one file id; a draft from another workspace has `for_id: null`.
+  - **Task 8:** `set_unsaved` may return before `on_unsaved` has run; ask the Api for the real state. The Api owns `logs/app.log`; no second rotating handler on it.
+  - **Frontend (25, 35):** serialise autosave calls per slot; a late write can recreate a discarded draft.
+  - **Task 45:** `parts_write` and `parts_join` have no bridge method. `project_rename` does not update `capstone.project`.
+- **Task 10 facts for later tasks:**
+  - `tests/js/forbidden-text.test.js` stops the titles of the two copyrighted scripts and some fountain.io sample lines from entering `tests/`. Do not write them in clear anywhere, commits included.
 
 ## 4. Process notes
 
 - Sessions so far: the first session wrote task 1 and the probe but stopped before running either (the owner then switched accounts). The second session ran the probe, the hook checks, the review, the PR and the merge.
 - The docs worktree is `../screenplay-tuts-docs` on `main`.
 - Session 3 stopped mid-review of tasks 5, 6 and 9 (implementations committed in their worktrees, nothing pushed, no verdict saved). Session 4 committed the pending parser fixes, re-ran fresh reviews of all three, fixed the findings and merged them. Lesson: write each reviewer verdict to the scratchpad (or the PR) as soon as it arrives, so an interrupted session can resume without re-reviewing.
+- Session 5 (2026-12-25): the hook reads `--body-file` before the command runs, so write the file in an earlier call, never in the same command. `gh pr merge` without `--delete-branch` plus `git push origin --delete` keeps the worktree. Rebase an unpushed branch before its PR and check with `git range-diff`.

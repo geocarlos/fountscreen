@@ -46,10 +46,10 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 | 4 | PythonWorkspaceScripts ✅ | 2 | backend |
 | 5 | PythonWorkspaceProjects ✅ | 4 | backend |
 | 6 | PythonProgressStore ✅ | 2 | backend |
-| 7 | PythonApiBridge | 4, 5, 6 | backend |
+| 7 | PythonApiBridge ✅ | 4, 5, 6 | backend |
 | 8 | PythonAppWindowAndLauncher | 3, 7 | backend |
 | 9 | FountainParserCore ✅ | 1 | engine |
-| 10 | FountainParserConformance | 9 | engine |
+| 10 | FountainParserConformance ✅ | 9 | engine |
 | 11 | FountainModel | 9 | engine |
 | 12 | PaginatorCore | 11 | engine |
 | 13 | PaginatorBreakRules | 12 | engine |
@@ -211,7 +211,7 @@ Versioned, corruption-tolerant progress persistence (port, with the new operatio
   - Tests: round trip; corrupt recovery with and without `.bak`; notice persists until dismissed; unknown ids preserved; newer schema read-only; attempts cap; replace retry (mock `os.replace` failing twice); each op rejects bad payloads; reset scopes with safety copy; capstone project id re-validation.
 - **Review focus**: no data-loss path; `notice` surfaced rather than silent discard; derived status recomputed on load.
 
-## 7. PythonApiBridge
+## 7. PythonApiBridge ✅
 The `Api` class exposed to JS, free of any `webview` import, with the method set of app plan 3.2 minus the assistant and PDF methods (tasks 47 and 44). Traces to: app plan 3.2, 8.5, 10 (Bridge), 14.1.
 
 - **Depends on**: 4, 5, 6
@@ -272,7 +272,7 @@ The located Fountain 1.1 parser, the heart of the app. Traces to: app plan 5.1 (
   - `ENGINE_VERSION` constant exported; a loose timing test: a generated 120-page text parses in under a generous bound; no import from the DOM, `window` or `fs`.
 - **Review focus**: no copying from the spike without the tests proving the behaviour; no copied sample scripts in fixtures; every problem has a stable code and a `line`; masking keeps lines and columns; the narrowed `CUE_NO_BLANK_BEFORE` does not flag legitimate all-caps action.
 
-## 10. FountainParserConformance
+## 10. FountainParserConformance ✅
 Reference-parser fixtures and the differential test. Traces to: app plan 5.1 (licence paragraph, conformance tests), 11.1; `PLAN.md` 7; `THIRD-PARTY-NOTICES.md`.
 
 - **Depends on**: 9
