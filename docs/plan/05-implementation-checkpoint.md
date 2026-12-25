@@ -16,11 +16,16 @@ Updated at every implementation stop (handoff `04`, section 1).
 | 9 FountainParserCore | [#6](https://github.com/geocarlos/fountscreen/pull/6) | Merged (`169b868`). Round 1 fixes: quadratic hostile inputs, dual `^` chain. Round 2 fix: U+2028/U+2029 in a line made `.` patterns fail and the whole parse fell back to `PARSER_INTERNAL` (all such patterns now use the `s` flag; the fuzz fails on `PARSER_INTERNAL`). |
 
 | 10 FountainParserConformance | [#8](https://github.com/geocarlos/fountscreen/pull/8) | Merged (`61da1b6`). Round 1 fix: two fixture lines came from the fountain.io sample and were replaced. |
+| 11 FountainModel | [#11](https://github.com/geocarlos/fountscreen/pull/11) | Merged (`b6d39d1`). Round 1 fix: quadratic time on names that differ only in punctuation. |
 | Parser fix (no task number) | [#10](https://github.com/geocarlos/fountscreen/pull/10) | Merged (`e75248e`). Notes inside emphasis; quadratic time on long whitespace runs. `ENGINE_VERSION` 1.0.1. |
 
-**In progress (2026-12-25):** task 11 (`feat/fountain-model`, worktree `-engine`, second review), task 8 (`feat/python-app-window-launcher`, worktree `-workspace`), task 25 (`feat/frontend-shell`, worktree `-progress`).
+**In progress (2026-12-25):**
+- Task 8 (`feat/python-app-window-launcher`, worktree `-workspace`): implemented, in review.
+- Task 25 (`feat/frontend-shell`, worktree `-progress`): round 1 fixes.
+- Name warning and `FADE IN:` (`fix/name-warning-and-fade-in`, worktree `-parserfix`).
+- Task 12 (`feat/paginator-core`, worktree `-engine`) and task 14 (`feat/checks-registry-core`, worktree `-checks`).
 
-**Resume at:** those three, then tasks 12, 14 and 24 (they need task 11).
+**Resume at:** those, then tasks 24 (unblocked), 13, 15, 26.
 
 **Owner decisions (2026-12-25), recorded in app plan 5.1 and 5.2:**
 - `CUE_INCONSISTENT` skips names that differ only by a final number and names that are both introduced in capitals.
@@ -90,6 +95,11 @@ Probe: pywebview 6.2.1, Python 3.14.10, WebView2 Edg/159, the exact app plan 10 
   - **Task 45:** `parts_write` and `parts_join` have no bridge method. `project_rename` does not update `capstone.project`.
 - **Task 10 facts for later tasks:**
   - `tests/js/forbidden-text.test.js` stops the titles of the two copyrighted scripts and some fountain.io sample lines from entering `tests/`. Do not write them in clear anywhere, commits included.
+- **Task 11 facts for later tasks:**
+  - `Script.problems` holds only the three model codes: task 14 merges it with `parseResult.problems` for `parse.clean` and `parse.codes`.
+  - `Script.elements` is the parse's own element array (an addition to app plan 5.2). A preamble or a script with no headings is in no scene.
+  - `introducedInCaps: false` also covers "never mentioned" and "mentioned only after the first cue" (task 16).
+  - `INTERCUT` and `MONTAGE` in action count only in capitals. Use `characterKey(name)` to map a cue element to its character.
 
 ## 4. Process notes
 

@@ -50,7 +50,7 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 | 8 | PythonAppWindowAndLauncher | 3, 7 | backend |
 | 9 | FountainParserCore ✅ | 1 | engine |
 | 10 | FountainParserConformance ✅ | 9 | engine |
-| 11 | FountainModel | 9 | engine |
+| 11 | FountainModel ✅ | 9 | engine |
 | 12 | PaginatorCore | 11 | engine |
 | 13 | PaginatorBreakRules | 12 | engine |
 | 14 | CheckRegistryAndCoreChecks | 11 | checks |
@@ -290,7 +290,7 @@ Reference-parser fixtures and the differential test. Traces to: app plan 5.1 (li
   - The differential test runs with `fountain-js` and asserts only the four listed differences.
 - **Review focus**: licence text complete; no copyrighted script text; fixtures LF-normalised by the helper.
 
-## 11. FountainModel
+## 11. FountainModel ✅
 Scenes, characters, outline, stats, and the model-layer codes. Traces to: app plan 5.2, 5.4 (`SCENE_NUM_DUPLICATE`, `CUE_INCONSISTENT`, `CUE_NOT_INTRODUCED`); content plan 6 (character report), 8.
 
 - **Depends on**: 9
