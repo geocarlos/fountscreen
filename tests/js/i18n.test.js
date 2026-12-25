@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setStrings, setStrict, t, translateDom } from '../../src/fountscreen/assets/js/core/i18n.js';
 import { SHORTCUT_ROWS } from '../../src/fountscreen/assets/js/shell/shortcuts-model.js';
+import { messageKeys } from '../../src/fountscreen/assets/js/checks/index.js';
 
 const assets = fileURLToPath(new URL('../../src/fountscreen/assets/', import.meta.url));
 const read = (p) => fs.readFileSync(path.join(assets, p), 'utf8');
@@ -17,6 +18,7 @@ function jsFiles(dir) {
 
 /** Keys built at run time, listed here so a missing one still fails. */
 const BUILT = [
+  ...messageKeys(), // the check messages; check-messages.test.js holds them to the registry
   ...SHORTCUT_ROWS.map((r) => `shortcuts.row.${r.id}`),
   ...['auto', 'light', 'dark'].map((v) => `settings.theme.${v}`),
   ...['auto', 'on', 'off'].map((v) => `settings.reduced_motion.${v}`),
