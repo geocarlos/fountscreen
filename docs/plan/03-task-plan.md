@@ -54,7 +54,7 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 | 12 | PaginatorCore ✅ | 11 | engine |
 | 13 | PaginatorBreakRules | 12 | engine |
 | 14 | CheckRegistryAndCoreChecks ✅ | 11 | checks |
-| 15 | FormatAndTitlePageChecks | 14 | checks |
+| 15 | FormatAndTitlePageChecks ✅ | 14 | checks |
 | 16 | StructureCharacterAndPageChecks | 13, 14 | checks |
 | 17 | CleanupAndCompare | 14, 15 | checks |
 | 18 | ProjectOperationsAndChecks | 16, 17 | checks |
@@ -351,7 +351,7 @@ The check registry mechanism and the check families that need only the parse and
   - `check-messages.test.js` (M's key-coverage idea): every `messageKey` the registry can emit exists in `en.json`; tasks 15 to 20 keep it green as they add checks.
 - **Review focus**: closed vocabulary (names are the single source for `spec.js`); no DOM; messages are specific and located, never only "wrong".
 
-## 15. FormatAndTitlePageChecks
+## 15. FormatAndTitlePageChecks ✅
 The format-layer lookalike heuristics and the title-page family. Traces to: app plan 5.4 (code table: format and lookalike rows), R7; content plan 4 and 01a items 3, 4; follow-ups C4, C5.
 
 - **Depends on**: 14

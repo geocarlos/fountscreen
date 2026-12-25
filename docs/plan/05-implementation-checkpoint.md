@@ -21,12 +21,13 @@ Updated at every implementation stop (handoff `04`, section 1).
 | 8 PythonAppWindowAndLauncher | [#15](https://github.com/geocarlos/fountscreen/pull/15) | Merged (`7661de6`). Fixes: no visible message on startup failures; a reset could skip the safety copy; stacked close prompts. |
 | 12 PaginatorCore | [#16](https://github.com/geocarlos/fountscreen/pull/16) | Merged (`6ec9da1`). Round 1 fix: guessed run columns lost text and merged words. `ENGINE_VERSION` 1.0.3. |
 | 24 TableReadEngine | [#17](https://github.com/geocarlos/fountscreen/pull/17) | Merged (`a475f96`). Round 1 fix: a lyric inside a speech dropped the dialogue after it. |
+| 15 FormatAndTitlePageChecks | [#18](https://github.com/geocarlos/fountscreen/pull/18) | Merged (`4a2c24f`). Fixes: `Authors` did not satisfy `Author`; a skip rule hid sound-effect cues. |
 | 25 FrontendShellFoundation | [#12](https://github.com/geocarlos/fountscreen/pull/12) | Merged (`3e7c0bd`). Round 1 fixes: hover contrast; the unsaved-work flag had no tests. |
 | Rule change (no task number) | [#13](https://github.com/geocarlos/fountscreen/pull/13) | Merged. The two owner decisions below. `ENGINE_VERSION` 1.0.2. |
 | Parser fix (no task number) | [#10](https://github.com/geocarlos/fountscreen/pull/10) | Merged (`e75248e`). Notes inside emphasis; quadratic time on long whitespace runs. `ENGINE_VERSION` 1.0.1. |
 
 **In progress (2026-12-25):**
-- Task 13 (`feat/paginator-break-rules`, worktree `-engine`): being implemented. Task 15 (`feat/checks-format-titlepage`, worktree `-checks`) and task 26 (`feat/editor-problem-markers`, worktree `-progress`): in review.
+- Task 13 (`feat/paginator-break-rules`, worktree `-engine`), task 20 (worktree `-workspace`) and task 26 (worktree `-progress`): in review. Task 47 (`feat/python-claude-backend`, worktree `-parserfix`): being implemented.
 
 **Resume at:** those, then tasks 16 and 27.
 
@@ -111,6 +112,7 @@ Probe: pywebview 6.2.1, Python 3.14.10, WebView2 Edg/159, the exact app plan 10 
 - **Task 8 facts:** follow-up: a reset can still skip the safety copy if a file lock clears between two reads (`progress.py`; raise while the file is unavailable). The missing-WebView2 box was checked only by simulation.
 - **Task 12 facts for later tasks:** paginator warnings (`SCENE_NUMBER_CUT`, `TITLE_PAGE_OVERFLOW`) have no `en.json` strings yet (task 27 or 44). For the right speech of a dual block use `run.line`, not `row.src`. Open for the owner: consecutive centered lines are double-spaced, as the plan words it. Parser follow-up: `!*word*/* cut */ x` prints the boneyard.
 - **Task 24 facts for task 37:** keep one reader at a time and `dispose()` it; pass `window` or wrappers as `clock`; read `reader.state` after creating it. `model.js` undercounts words when a two-space line precedes a lyric.
+- **Task 15 facts for later tasks:** tasks 22, 23, 26 and 28 must compile `content/data/craft-words.yml` and pass it as `ctx.data.craftWords`, or three codes detect nothing; task 17's emitted codes should require it. Content solutions need `> FADE IN:` (a bare one gives `TRANS_NOT_FORCED`).
 - **Task 25 facts for later tasks:**
   - Manual check open (task 8 is merged): `uv run fountscreen --preview` shows the shell with the "course not built" notice, and the log has no CSP report.
   - `npm run smoke` runs the shell in headless Edge under the real CSP; extend it with each frontend task. `tests/js/fixtures/bridge-cases.json` runs against both the mock and the real Api: add a case for every new bridge rule.
