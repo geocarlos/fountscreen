@@ -65,7 +65,7 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 | 23 | ContentLint | 13, 17, 22 | pipeline |
 | 24 | TableReadEngine ✅ | 11 | engine |
 | 25 | FrontendShellFoundation ✅ | 3, 7 | frontend |
-| 26 | EditorAndProblemMarkers | 9, 25 | frontend |
+| 26 | EditorAndProblemMarkers ✅ | 9, 25 | frontend |
 | 27 | PagePreviewRenderer | 13, 25 | frontend |
 | 28 | WorkbenchComponent | 15, 17, 26, 27 | frontend |
 | 29 | LessonRuntimeAndExerciseEngine | 20, 21, 22, 28 | frontend |
@@ -506,7 +506,7 @@ App shell, tokens, bridge, bridge mock, core utilities, router. Traces to: app p
   - Manual (PR note): `uv run fountscreen --preview` shows the shell with the "course not built" notice (or, with a course built by the recipe of task 29, the home) and the log has no CSP report. Task 25 owns `A/index.html` (see task 8's note about the placeholder).
 - **Review focus**: no inline styles anywhere; the mock mirrors the real validation; one primary action per view (M session 8 lesson) with a test that counts them.
 
-## 26. EditorAndProblemMarkers
+## 26. EditorAndProblemMarkers ✅
 The Fountain text editor. Traces to: app plan 9.3, 4.3 (whitespace rule), 14.2 (`editor.js`, `editor-model.js`); content plan A2.
 
 - **Depends on**: 9, 25
