@@ -1,0 +1,13 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/Transitions.fountain, expected types from TransitionTests.m",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "elements": [
+    {"type": "title_page", "upstream": {"index": 0, "type": "Transition"}, "spec": "Plan 5.1 title-page rule: a \"Key:\" line first in the file opens a title page, so a leading \"CUT TO:\" is read as one (with TITLE_PAGE_SUSPECT). The reference parser reads a transition."},
+    {"type": "transition", "upstream": {"index": 1, "type": "Transition"}},
+    {"type": "action", "text": "FADE TO BLACK.", "upstream": {"index": 2, "type": "Transition"}, "spec": "Spec wins: an unforced transition is all caps, on its own and ends in \"TO:\". \"FADE TO BLACK.\" ends in a period, so it is action; the reference parser special-cases it."},
+    {"type": "transition", "upstream": {"index": 3, "type": "Transition"}},
+    {"type": "action", "upstreamNot": {"index": 4, "type": "Transition"}},
+    {"type": "transition", "upstream": {"index": 5, "type": "Transition"}},
+    {"type": "transition", "upstream": {"index": 6, "type": "Transition"}}
+  ]
+}

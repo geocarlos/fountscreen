@@ -1,0 +1,11 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/PageBreaks.fountain, expected types from PageBreakTests.m",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "elements": [
+    {"type": "action"},
+    {"type": "page_break", "upstream": {"index": 1, "type": "Page Break"}},
+    {"type": "action"},
+    {"type": "page_break", "upstream": {"index": 3, "type": "Page Break"}},
+    {"type": "action"}
+  ]
+}

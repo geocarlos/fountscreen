@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/DualDialogue.fountain, no upstream assertions: types from the Fountain spec",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "elements": [
+    {"type": "character", "name": "ADAM", "dual": "left"},
+    {"type": "dialogue"},
+    {"type": "character", "name": "EVE", "dual": "right"},
+    {"type": "dialogue"}
+  ]
+}

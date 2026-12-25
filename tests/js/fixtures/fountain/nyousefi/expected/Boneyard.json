@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/Boneyard.fountain, expected types from BoneyardTests.m",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "elements": [
+    {"type": "action"},
+    {"type": "boneyard", "upstream": {"index": 1, "type": "Boneyard"}},
+    {"type": "boneyard", "upstream": {"index": 2, "type": "Boneyard"}},
+    {"type": "action"}
+  ]
+}

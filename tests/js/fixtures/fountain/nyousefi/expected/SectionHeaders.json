@@ -1,0 +1,13 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/SectionHeaders.fountain, expected types from SectionHeaderTests.m",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "elements": [
+    {"type": "section", "depth": 1, "upstream": {"index": 0, "type": "Section Heading"}},
+    {"type": "section", "depth": 1, "upstream": {"index": 1, "type": "Section Heading"}},
+    {"type": "section", "depth": 1, "upstream": {"index": 2, "type": "Section Heading"}},
+    {"type": "section", "depth": 1, "upstream": {"index": 3, "type": "Section Heading"}},
+    {"type": "section", "depth": 1, "upstream": {"index": 4, "type": "Section Heading"}},
+    {"type": "section", "depth": 2, "upstream": {"index": 5, "type": "Section Heading"}},
+    {"type": "section", "depth": 3, "upstream": {"index": 6, "type": "Section Heading"}}
+  ]
+}

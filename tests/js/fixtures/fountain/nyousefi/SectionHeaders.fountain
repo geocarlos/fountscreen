@@ -1,0 +1,19 @@
+/*
+Ported from nyousefi/Fountain, FountainTests/SectionHeaders.fountain
+https://github.com/nyousefi/Fountain
+MIT License. Copyright (c) 2012 Nima Yousefi & John August. Full text: THIRD-PARTY-NOTICES.md
+The test loader removes this block before parsing.
+*/
+# Act One
+
+#Act Two
+
+#ACT THREE
+
+# ACT FOUR
+
+# 5<SP1>
+
+## Level 2
+
+### Level 3

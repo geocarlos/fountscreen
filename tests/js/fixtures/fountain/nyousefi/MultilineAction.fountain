@@ -1,0 +1,14 @@
+/*
+Ported from nyousefi/Fountain, FountainTests/MultilineAction.fountain
+https://github.com/nyousefi/Fountain
+MIT License. Copyright (c) 2012 Nima Yousefi & John August. Full text: THIRD-PARTY-NOTICES.md
+The test loader removes this block before parsing.
+*/
+A normal line of action.
+
+This is a multi-line block of Action.
+Made famous by the great
+WALTER HILL
+but used by many other writers.
+
+A normal line of action.

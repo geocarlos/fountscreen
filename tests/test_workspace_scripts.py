@@ -60,13 +60,13 @@ class EnsureAndListTests(Base):
 
     def test_list_title_and_version(self):
         a = self.make("Alpha")
-        self.make("beta", "Title:\n    _**Big Fish**_\nAuthor: x\n\nINT. A - DAY\n")
+        self.make("beta", "Title:\n    _**Low Tide**_\nAuthor: x\n\nINT. A - DAY\n")
         self.make("gamma", "INT. A - DAY\n\nTitle: not a title page\n")
         (self.root / "scripts" / "junk.txt").write_text("x")
         (self.root / "scripts" / "sub").mkdir()
         items = self.ws.list_scripts()
         self.assertEqual([i["name"] for i in items], ["Alpha", "beta", "gamma"])
-        self.assertEqual([i["title"] for i in items], ["Bus Stop", "Big Fish", ""])
+        self.assertEqual([i["title"] for i in items], ["Bus Stop", "Low Tide", ""])
         self.assertEqual(items[0]["id"], a)
         self.assertEqual(items[0]["version"], self.ws.read_script(a)["version"])
 

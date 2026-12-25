@@ -1,0 +1,17 @@
+/*
+Ported from nyousefi/Fountain, FountainTests/Synopses.fountain
+https://github.com/nyousefi/Fountain
+MIT License. Copyright (c) 2012 Nima Yousefi & John August. Full text: THIRD-PARTY-NOTICES.md
+The test loader removes this block before parsing.
+*/
+# Act One
+
+= This is the first act.
+
+# Act Two
+
+=This is another act.
+
+# Act Three
+
+=THE FINAL ACT

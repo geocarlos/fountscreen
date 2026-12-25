@@ -67,8 +67,8 @@ test('scene heading: needs an empty line after (else action + warning)', () => {
   assert.equal(r.problems[0].line, 1);
 });
 test('scene heading: forced with a dot, dot removed, location kept in loc', () => {
-  const h = el(P('.SNIPER SCOPE', ''), 'scene_heading');
-  assert.equal(h.text, 'SNIPER SCOPE'); assert.equal(h.forced, true);
+  const h = el(P('.ROOFTOP WATER TANK', ''), 'scene_heading');
+  assert.equal(h.text, 'ROOFTOP WATER TANK'); assert.equal(h.forced, true);
   assert.equal(h.loc.start.col, 0);
 });
 test('scene heading: ".." or "." + space is not forced', () => {
@@ -126,15 +126,15 @@ test('character: no blank line before it keeps it in action (warning)', () => {
   assert.equal(r.problems[0].line, 2);
 });
 test('character: extensions in any case, name separated', () => {
-  const c = el(P('MOM (O.S.)', 'Dinner!'), 'character');
-  assert.equal(c.name, 'MOM'); assert.deepEqual(c.extensions, ['O.S.']);
-  const d = el(P('MOM (cont\'d)', 'More.'), 'character');
-  assert.equal(d.name, 'MOM'); assert.deepEqual(d.extensions, ["cont'd"]);
+  const c = el(P('AUNT (O.S.)', 'Dinner!'), 'character');
+  assert.equal(c.name, 'AUNT'); assert.deepEqual(c.extensions, ['O.S.']);
+  const d = el(P('AUNT (cont\'d)', 'More.'), 'character');
+  assert.equal(d.name, 'AUNT'); assert.deepEqual(d.extensions, ["cont'd"]);
 });
 test('character: mixed-case name is not a cue unless forced with @', () => {
-  assert.equal(types('McCLANE', 'Yippee.')[0], 'action');
-  const c = el(P('@McCLANE', 'Yippee.'), 'character');
-  assert.equal(c.name, 'McCLANE'); assert.equal(c.forced, true);
+  assert.equal(types('McAVOY', 'Morning.')[0], 'action');
+  const c = el(P('@McAVOY', 'Morning.'), 'character');
+  assert.equal(c.name, 'McAVOY'); assert.equal(c.forced, true);
 });
 test('character: forced cue with no dialogue is reported (internal info code)', () => {
   const r = P('@Mara');
@@ -168,9 +168,9 @@ test('leading whitespace is ignored outside action', () => {
 
 // ---- dual dialogue ------------------------------------------------------------
 test('dual dialogue: ^ on the second cue marks both sides', () => {
-  const r = P('BRICK', 'Screw retirement.', '', 'STEEL ^', 'Screw her too.');
+  const r = P('NOEL', 'Closing time.', '', 'VERA ^', 'Not yet.');
   const [a, b] = r.elements.filter((e) => e.type === 'character');
-  assert.equal(a.dual, 'left'); assert.equal(b.dual, 'right'); assert.equal(b.name, 'STEEL');
+  assert.equal(a.dual, 'left'); assert.equal(b.dual, 'right'); assert.equal(b.name, 'VERA');
   assert.deepEqual(r.problems, []);
 });
 test('dual dialogue: space before ^ optional; parenthetical between is fine', () => {
@@ -188,8 +188,8 @@ test('transition: uppercase, blank before and after, ends in TO:', () => {
   assert.equal(r.elements[1].type, 'transition'); assert.equal(r.elements[1].text, 'CUT TO:');
 });
 test('transition: forced with >', () => {
-  const t = el(P('', '> Burn to white.', ''), 'transition');
-  assert.equal(t.text, 'Burn to white.'); assert.equal(t.forced, true);
+  const t = el(P('', '> Wipe to grey.', ''), 'transition');
+  assert.equal(t.text, 'Wipe to grey.'); assert.equal(t.forced, true);
 });
 test('transition: lowercase TO: or spaces after the colon make it action', () => {
   // `CUT TO:` followed by two spaces is Action: the reference parser (fountain-js) still emits a
@@ -632,7 +632,7 @@ test('rule 9 forced character: @ allows lower-case letters', () => {
 });
 test('rule 10 character extensions: (V.O.), (O.S.), (cont\'d) and free text', () => {
   const r = fx('10-extensions');
-  assert.deepEqual(r.elements.filter((e) => e.type === 'character').map((e) => e.extensions), [['O.S.'], ['V.O.'], ['on the radio'], ["cont'd"]]);
+  assert.deepEqual(r.elements.filter((e) => e.type === 'character').map((e) => e.extensions), [['O.S.'], ['V.O.'], ['on the phone'], ["cont'd"]]);
   assert.deepEqual(r.problems, []);
 });
 test('rule 11 dialogue: manual breaks, and the two-space line survives inside the speech', () => {

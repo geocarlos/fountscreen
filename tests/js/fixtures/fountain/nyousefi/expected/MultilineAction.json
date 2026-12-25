@@ -1,0 +1,9 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/MultilineAction.fountain, expected types from MultilineActionTests.m",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "elements": [
+    {"type": "action", "upstream": {"index": 0, "type": "Action"}},
+    {"type": "action", "upstream": {"index": 1, "type": "Action"}},
+    {"type": "action", "upstream": {"index": 2, "type": "Action"}}
+  ]
+}

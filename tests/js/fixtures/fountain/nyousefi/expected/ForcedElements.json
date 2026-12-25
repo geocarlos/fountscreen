@@ -1,0 +1,12 @@
+{
+  "source": "https://github.com/nyousefi/Fountain FountainTests/ForcedElements.fountain, expected types from ForcedElementTests.m",
+  "license": "MIT, Copyright (c) 2012 Nima Yousefi & John August (see THIRD-PARTY-NOTICES.md)",
+  "elements": [
+    {"type": "action", "text": "BANG\nBANG\nBANG", "upstream": {"index": 0, "type": "Action"}},
+    {"type": "character", "name": "McDUCK", "upstream": {"index": 1, "type": "Character"}},
+    {"type": "dialogue"},
+    {"type": "character"},
+    {"type": "lyric", "upstream": {"index": 4, "type": "Lyrics"}},
+    {"type": "lyric"}
+  ]
+}
