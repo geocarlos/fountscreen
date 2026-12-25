@@ -364,6 +364,11 @@ class Api:
             saved = self._settings.save()
             return {"ok": True, "settings": self._settings.ui_dict(), "settings_saved": saved}
 
+    def _has_unsaved(self) -> bool:
+        """The flag as the bridge holds it now, for the close prompt. No lock: the caller is the GUI
+        thread, which must not wait for a bridge thread."""
+        return self._unsaved
+
     def _refuse_if_unsaved(self) -> None:
         if self._unsaved:
             raise _Refused("Save or discard your changes before changing the workspace folder.")

@@ -518,6 +518,27 @@ class ExtrasTests(ProgressTestBase):
         s.reset("all")  # same-second collision gets its own copy
         self.assertEqual(len(list(self.dir.glob("progress.reset-*.bak"))), 2)
 
+    def test_reset_all_copies_the_backup_when_the_main_file_is_gone(self):
+        s = self.store()
+        self.step(s, "m1-l1-s1")
+        self.step(s, "m1-l1-s2")
+        backup = self.bak.read_bytes()
+        self.file.write_text("{broken", encoding="utf-8")
+        t = self.store()  # sets the damaged file aside and shows the backup
+        t.reset("all")
+        self.assertEqual(t.reset_copy.read_bytes(), backup)
+
+    def test_reset_all_copies_after_a_lock_clears(self):
+        s = self.store()
+        self.step(s)
+        before = self.file.read_bytes()
+        with mock.patch.object(Path, "read_text", side_effect=PermissionError(13, "locked")), \
+                mock.patch("time.sleep"):
+            t = self.store()
+        self.assertTrue(t.unavailable)
+        t.reset("all")
+        self.assertEqual(t.reset_copy.read_bytes(), before)
+
     def test_scoped_reset_makes_no_safety_copy(self):
         s = self.store()
         self.step(s)
