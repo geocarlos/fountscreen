@@ -489,6 +489,39 @@ test('title-page hazard: Note: x, Cut to: and INT: emit TITLE_PAGE_SUSPECT; a re
     'Contact:', '    a@b.test', 'Copyright: (c) 2026', 'Revision: 2', '', 'INT. A - DAY');
   assert.deepEqual(real.problems, []);
 });
+test('an opening FADE IN: is never a title page: it reads as it would lower down', () => {
+  const shape = (r) => [r.elements.map((e) => [e.type, e.text]), r.problems.map((p) => p.code), r.titlePage];
+  const lower = (lines) => {
+    const r = P('Rain.', '', ...lines);
+    return shape({ ...r, elements: r.elements.slice(1) });
+  };
+  for (const lines of [['FADE IN:'], ['fade in:'], ['Fade In:\u0020\u0020'], ['FADE IN:\t'], ['  FADE IN:'],
+    ['FADE IN:', '', 'INT. A - DAY'], ['FADE IN:', 'INT. A - DAY'], ['FADE IN:', 'Rain falls.'], ['Fade in:', 'Rain falls.'],
+    ['FADE IN:', 'Title: x'], ['FADE IN:', '', 'Title: Rain Check', 'Author: A. Writer'], ['FADE IN: [[slowly]]'],
+    ['[[slowly]] FADE IN:'], ['/* old */ FADE IN:'], ['FADE IN: /* old */']]) {
+    const r = P(...lines);
+    assert.equal(r.titlePage, null, lines.join('|'));
+    assert.ok(!r.problems.some((p) => p.code.startsWith('TITLE_')), lines.join('|'));
+    assert.deepEqual(shape(r), lower(lines), lines.join('|'));
+  }
+  assert.deepEqual(shape(P('FADE IN:')), [[['action', 'FADE IN:']], [], null]);
+  assert.deepEqual(P('Fade in:', 'Rain falls.').elements.map((e) => e.type), ['action']);
+  for (const before of ['\uFEFF', '\n\n', '\u0020\u0020\n', '[[n]]\n', '/* gone */\n\n', '\uFEFF\r\n']) {
+    const r = parseFountain(`${before}FADE IN:\n\nINT. A - DAY`);
+    assert.equal(r.titlePage, null, JSON.stringify(before));
+    assert.ok(r.elements.some((e) => e.type === 'action' && e.text === 'FADE IN:'), JSON.stringify(before));
+    assert.deepEqual(codes(r), [], JSON.stringify(before));
+  }
+});
+test('only a bare FADE IN: is excepted from the title page', () => {
+  for (const first of ['FADE IN: slowly', 'FADE  IN:', 'FADE IN :', 'FADE OUT:', 'FADE INTO:', 'CUT TO:', 'Cut to:', 'Note: x', 'INT: x']) {
+    const r = P(first, '', 'INT. A - DAY');
+    assert.equal(r.elements[0].type, 'title_page', first);
+    assert.deepEqual(codes(r).filter((c) => c === 'TITLE_PAGE_SUSPECT'), ['TITLE_PAGE_SUSPECT'], first);
+  }
+  // further down a title page it is an ordinary key
+  assert.deepEqual(P('Title: Rain Check', 'Fade in:').titlePage.entries.map((e) => e.key), ['Title', 'Fade in']);
+});
 test('TITLE_PAGE_SUSPECT: no Title, or a value that reads like prose (over 12 words)', () => {
   assert.deepEqual(codes(P('Author: A. Writer', '', 'Hi.')), ['TITLE_PAGE_SUSPECT']);
   const prose = P('Title: Remember to call the ferry office tomorrow morning before the first boat leaves port', '', 'Hi.');

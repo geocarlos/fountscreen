@@ -24,6 +24,7 @@ const INTERCUT_ANY = /(?<![\p{L}\p{N}])INTERCUT(?![\p{L}\p{N}])/iu;
 const INTERCUT_CAPS = /(?<![\p{L}\p{N}])INTERCUT(?![\p{L}\p{N}])/u;
 const MONTAGE_ANY = /(?<![\p{L}\p{N}])(?:MONTAGE|SERIES\s+OF\s+SHOTS)(?![\p{L}\p{N}])/iu;
 const MONTAGE_CAPS = /(?<![\p{L}\p{N}])(?:MONTAGE|SERIES\s+OF\s+SHOTS)(?![\p{L}\p{N}])/u;
+const DIGIT = /\p{N}/u;
 
 // Limits that keep hostile input linear. Real scripts stay far below all of them.
 const MAX_VARIANTS = 20; // near-duplicates listed (and compared) per name
@@ -279,35 +280,79 @@ function firstMentions(elements, byKey) {
   return found;
 }
 
+// The number a name ends in (`GUARD 2`, `COP #2`, `GUARD2`), without leading zeros, and the stem
+// before it and before any spaces or `#`. A name with no number, or only a number, is all stem.
+function splitNumber(key) {
+  let digits = key.length;
+  while (digits > 0 && DIGIT.test(key[digits - 1])) digits--;
+  let end = digits;
+  while (end > 0 && (key[end - 1] === ' ' || key[end - 1] === '#')) end--;
+  if (digits === key.length || end === 0) return { stem: key, number: '' };
+  return { stem: key.slice(0, end), number: key.slice(digits).replace(/^0+(?!$)/, '') };
+}
+
+// What the comparison needs to know about each name. `stem` is an id shared by the names with the
+// same stem.
+function nameInfos(byKey) {
+  const stems = new Map();
+  return new Map([...byKey].map(([key, c]) => {
+    const { stem, number } = splitNumber(key);
+    if (!stems.has(stem)) stems.set(stem, stems.size);
+    return [key, { key, stem: stems.get(stem), number, introduced: c.introducedInCaps }];
+  }));
+}
+
+// Two people, however alike the names: both were introduced in capitals, or the names differ only
+// by the number at the end (`GUARD` and `GUARD 2`; `GUARD 1` and `GUARD #1` are not told apart).
+const told = (a, b) => (a.introduced && b.introduced) || (a.stem === b.stem && a.number !== b.number);
+
 // Near-duplicate names: one is the start of the other (`SAM`, `SAMMY`), or both have 4 or more
-// letters and differ by one inserted, removed or replaced character. Calls `pair(a, b)`.
-function similarNames(keys, pair) {
-  // prefixes: in sorted order the prefixes of a key are exactly what is left on the stack
+// letters and differ by one inserted, removed or replaced character. Calls `pair(a, b)` with the
+// keys. Names that are `told` apart are never paired and never use up a MAX_VARIANTS limit.
+function similarNames(infos, pair) {
+  const names = [...infos.values()];
+  // prefixes: in sorted order the prefixes of a key are exactly what is left on the stack. Its
+  // depth is at most the length of the key, so passing over the names told apart stays linear.
   const stack = [];
-  for (const key of [...keys].sort()) {
-    while (stack.length && !key.startsWith(stack[stack.length - 1])) stack.pop();
-    for (let i = stack.length - 1; i >= 0 && i >= stack.length - MAX_VARIANTS; i--) pair(stack[i], key);
-    stack.push(key);
+  for (const name of [...names].sort((a, b) => (a.key < b.key ? -1 : 1))) {
+    while (stack.length && !name.key.startsWith(stack[stack.length - 1].key)) stack.pop();
+    for (let i = stack.length - 1, left = MAX_VARIANTS; i >= 0 && left; i--) {
+      if (!told(stack[i], name)) { pair(stack[i].key, name.key); left--; }
+    }
+    stack.push(name);
   }
 
   // edit distance 1: two names meet when deleting one character from them gives the same text
-  const all = new Set(keys);
   const long = (key) => (key.match(/\p{L}/gu) || []).length >= 4;
+  // A slot keeps the names not introduced apart from the introduced ones, and each by stem, so
+  // that a crowd of names told apart from the next one cannot fill it.
   const buckets = new Map();
-  for (const key of keys) {
+  for (const name of names) {
+    const { key } = name;
     if (!long(key) || key.length > 2 * MAX_EDIT_LENGTH) continue;
     const chars = [...key];
     if (chars.length > MAX_EDIT_LENGTH) continue;
     for (let i = 0; i < chars.length; i++) {
       const rest = chars.slice(0, i).join('') + chars.slice(i + 1).join('');
-      if (all.has(rest) && long(rest)) pair(rest, key); // one character inserted
-      const slot = `${i}\n${rest}`; // same place, one character replaced
-      const others = buckets.get(slot);
-      if (!others) buckets.set(slot, [key]);
-      else {
-        for (const other of others) pair(other, key);
-        if (others.length < MAX_VARIANTS) others.push(key);
+      const shorter = infos.get(rest); // one character inserted
+      if (shorter && long(rest) && !told(shorter, name)) pair(shorter.key, name.key);
+      const id = `${i}\n${rest}`; // same place, one character replaced
+      let slot = buckets.get(id);
+      if (!slot) buckets.set(id, slot = [new Map(), new Map()]);
+      for (const list of name.introduced ? [slot[0]] : slot) {
+        let left = MAX_VARIANTS;
+        for (const group of list.values()) {
+          for (const other of group) {
+            if (left && !told(other, name)) { pair(other.key, name.key); left--; }
+          }
+          if (!left) break;
+        }
       }
+      const own = slot[name.introduced ? 1 : 0];
+      let group = own.get(name.stem);
+      // one stem more than the limit: enough partners are left when the next name's own is skipped
+      if (!group && own.size <= MAX_VARIANTS) own.set(name.stem, group = []);
+      if (group && group.length < MAX_VARIANTS) group.push(name);
     }
   }
 }
@@ -315,9 +360,12 @@ function similarNames(keys, pair) {
 // Adds `variants` and returns the CUE_INCONSISTENT problems. Of two similar names the one that
 // was introduced in capitals is taken as right, otherwise the one that speaks first; the other
 // one is reported, once, on its first cue. Similar names form groups (MARTA, MARTHA, MARTHE),
-// and every report in a group recommends the same name: the best of the group by that order,
-// which is never one of the reported names.
+// and the reports in a group recommend the same name: the best of the group by that order,
+// which is never one of the reported names. A group can hold names that are told apart (`GUARD 1`,
+// `GUARD A`, `GUARD 2`): one is never recommended for the other. Then the best similar name that
+// is not itself reported is recommended, and with none there is no report until the rest is fixed.
 function inconsistentCues(byKey) {
+  const infos = nameInfos(byKey);
   const order = new Map([...byKey.keys()].map((key, i) => [key, i]));
   const better = (a, b) => {
     const ia = byKey.get(a).introducedInCaps, ib = byKey.get(b).introducedInCaps;
@@ -339,7 +387,7 @@ function inconsistentCues(byKey) {
     if (!set) variants.set(a, set = new Set());
     if (set.size < MAX_VARIANTS) set.add(b);
   };
-  similarNames([...byKey.keys()], (a, b) => {
+  similarNames(infos, (a, b) => {
     add(a, b);
     add(b, a);
     wrong.add(better(a, b) ? b : a);
@@ -352,8 +400,19 @@ function inconsistentCues(byKey) {
   for (const [key, set] of variants) {
     byKey.get(key).variants = [...set].sort((a, b) => order.get(a) - order.get(b)).map((k) => byKey.get(k).name);
   }
-  return [...wrong].map((key) => {
-    const c = byKey.get(key), name = c.name, other = byKey.get(find(key)).name;
+  const apart = (a, b) => told(infos.get(a), infos.get(b));
+  const fallback = new Map();
+  if ([...wrong].some((key) => apart(key, find(key)))) {
+    const offer = (key, other) => {
+      if (!wrong.has(key) || wrong.has(other)) return; // an unreported partner is a better one
+      if (!fallback.has(key) || better(other, fallback.get(key))) fallback.set(key, other);
+    };
+    similarNames(infos, (a, b) => { offer(a, b); offer(b, a); });
+  }
+  return [...wrong].flatMap((key) => {
+    const best = apart(key, find(key)) ? fallback.get(key) : find(key);
+    if (best === undefined) return [];
+    const c = byKey.get(key), name = c.name, other = byKey.get(best).name;
     return problem('CUE_INCONSISTENT', c.firstLine, `"${name}" and "${other}" look like one person; use one name in every cue.`,
       { col: c.cues[0].col, params: { name, other } });
   });
@@ -447,6 +506,10 @@ function problem(code, line, message, extra) {
  * capitals and comes before the first cue. False therefore covers a mention not in capitals
  * (also reported as CUE_NOT_INTRODUCED), a name never mentioned in action, and a name mentioned
  * only after its first cue; the last two have no problem.
+ *
+ * `Character.variants` lists the near-duplicate names (see `similarNames`), capped at 20. Names
+ * that both have `introducedInCaps`, or that differ only by a number at the end, are not
+ * near-duplicates, neither there nor in CUE_INCONSISTENT.
  */
 
 /**

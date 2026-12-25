@@ -236,14 +236,13 @@ test('CUE_INCONSISTENT: a group of similar names recommends one name, never a re
 });
 
 test('variants: the list of one name is capped at 20', () => {
-  const m = cast('ANNA', ...Array.from({ length: 30 }, (_, i) => `ANNA ${i + 10}`));
+  const m = cast('ANNA', ...Array.from({ length: 30 }, (_, i) => `ANNA X${i + 10}`));
   assert.equal(m.characters[0].variants.length, 20);
 });
 
 test('variants: one name is the start of the other, at any length', () => {
   assert.equal(inconsistent('SAM', 'SAMMY'), true);
   assert.equal(inconsistent('BO', 'BOB'), true);
-  assert.equal(inconsistent('GUARD', 'GUARD 2'), true);
   assert.equal(inconsistent('MARA', 'MARA SMITH'), true);
 });
 
@@ -262,10 +261,151 @@ test('variants: distinct names stay distinct (short, two edits, swapped letters)
   }
 });
 
-test('known false positives of the plan rule: DAN/DANA, MARK/MARY, GUARD 1/GUARD 2 are reported', () => {
+test('known false positives of the plan rule: DAN/DANA, MARK/MARY are reported', () => {
   assert.equal(inconsistent('DAN', 'DANA'), true);
   assert.equal(inconsistent('MARK', 'MARY'), true);
-  assert.equal(inconsistent('GUARD 1', 'GUARD 2'), true);
+});
+
+const variantsOf = (m) => m.characters.map((c) => c.variants);
+
+test('variants: names that differ only by a number at the end are different people', () => {
+  for (const pair of [['GUARD 1', 'GUARD 2'], ['GUARD', 'GUARD 2'], ['COP #1', 'COP #2'], ['COP 1', 'COP 12'],
+    ['GUARD1', 'GUARD2'], ['GUARD', 'GUARD2'], ['GUARD', 'GUARD #2'], ['GUARD 1', 'GUARD #2'], ['R2', 'R3']]) {
+    for (const names of [pair, [...pair].reverse()]) {
+      const m = cast(...names);
+      assert.deepEqual([found(m), variantsOf(m)], [[], [[], []]], names.join('/'));
+    }
+  }
+});
+
+test('variants: a number does not excuse names that differ in anything else', () => {
+  for (const pair of [['SAM', 'SAMMY 1'], ['JENNY 1', 'JENNA 1'],
+    ['GUARD 1', 'GUARD #1'], ['GUARD 1', 'GUARD1'], ['GUARD 1', 'GUARD 01'], ['GUARD 2', 'GUARD A'], ['101', '101A']]) {
+    assert.equal(inconsistent(...pair), true, pair.join('/'));
+  }
+  for (const pair of [['SAM 1', 'SAMMY 1'], ['SAM 1', 'SAMMY 2']]) {
+    assert.equal(inconsistent(...pair), false, `two edits: ${pair.join('/')}`);
+  }
+});
+
+test('variants: two names both introduced in capitals are two people; with one or none they still meet', () => {
+  for (const [a, b] of [['SAM', 'SAMMY'], ['DAN', 'DANA'], ['MARTA', 'MARTHA'], ['JENNY', 'JENNA']]) {
+    const scene = (intro) => M('INT. A - DAY', '', intro, '', ...speak(a, b));
+    const both = scene(`${a} waits. ${b} sits.`);
+    assert.deepEqual([found(both), variantsOf(both)], [[], [[], []]], `${a}/${b}`);
+    for (const [intro, wrong, right] of [[`${a} waits.`, b, a], [`${b} sits.`, a, b], ['A lamp burns.', b, a]]) {
+      const m = scene(intro);
+      assert.deepEqual(reports(m), [[wrong, right]], intro);
+      assert.deepEqual(variantsOf(m), [[b], [a]], intro);
+    }
+  }
+});
+
+test('variants: a first name is introduced by a mention of the full name, so both count as introduced', () => {
+  const m = M('INT. A - DAY', '', 'MARA SMITH waits.', '', ...speak('MARA', 'MARA SMITH'));
+  assert.deepEqual([m.characters.map((c) => c.introducedInCaps), found(m)], [[true, true], []]);
+});
+
+test('CUE_INCONSISTENT: names told apart are never recommended for each other through a third', () => {
+  assert.deepEqual(reports(cast('GUARD 1', 'GUARD A', 'GUARD 2')), [['GUARD A', 'GUARD 1']]);
+  assert.deepEqual(reports(cast('GUARD A', 'GUARD 1', 'GUARD 2')), [['GUARD 1', 'GUARD A'], ['GUARD 2', 'GUARD A']]);
+  // GUARD 2 cannot take GUARD 1, the group's name, but the introduced GUARD A is a fine one
+  const m = M('INT. A - DAY', '', 'GUARD 1 and GUARD A wait.', '', ...speak('GUARD 1', 'GUARD A', 'GUARD 2'));
+  assert.deepEqual(reports(m), [['GUARD 2', 'GUARD A']]);
+});
+
+// The plan's rule written the slow way: every pair of names is looked at.
+const editOne = (a, b) => {
+  if (a.length < b.length) [a, b] = [b, a];
+  let i = 0;
+  while (i < b.length && a[i] === b[i]) i++;
+  return a.length - b.length <= 1 && a.slice(i + 1) === b.slice(i + 1 - (a.length - b.length));
+};
+const fourLetters = (name) => name.replace(/[^A-Z]/g, '').length >= 4;
+const alike = (a, b) => a.startsWith(b) || b.startsWith(a) || (fourLetters(a) && fourLetters(b) && editOne(a, b));
+const endNumber = (name) => /^(.*?)[ #]*([0-9]*)$/.exec(name).slice(1);
+const numberApart = (a, b) => {
+  const [stemA, numberA] = endNumber(a), [stemB, numberB] = endNumber(b);
+  return stemA === stemB && Number(numberA || -1) !== Number(numberB || -1);
+};
+
+test('fuzz: below the limits, the near-duplicates are those of the slow rule less the exceptions', () => {
+  const rand = rng(20261225);
+  const pick = (list) => list[Math.floor(rand() * list.length)];
+  const stems = ['SAM', 'SAMMY', 'DAN', 'DANA', 'MARTA', 'MARTHA', 'MARTHE', 'GUARD', 'GUARDS', 'GUAR', 'COP'];
+  const tails = ['', '', '', ' 1', ' 2', '1', '2', ' #1', ' #2', ' 01', ' 12', ' A'];
+  let pairs = 0, excused = 0;
+  for (let round = 0; round < 1500; round++) {
+    const names = [...new Set(many(2 + Math.floor(rand() * 7), () => pick(stems) + pick(tails)))];
+    const introduced = names.filter(() => rand() < 0.4);
+    const m = M('INT. A - DAY', '', `${introduced.join(', ')} wait.`, '', ...speak(...names));
+    const caps = new Map(m.characters.map((c) => [c.name, c.introducedInCaps]));
+    const similar = (a, b) => {
+      if (a === b || !alike(a, b)) return false;
+      const apart = (caps.get(a) && caps.get(b)) || numberApart(a, b);
+      if (apart) excused++;
+      return !apart;
+    };
+    const label = `round=${round} ${names.join(', ')} | introduced: ${introduced.join(', ')}`;
+    for (const c of m.characters) {
+      const want = names.filter((other) => similar(c.name, other));
+      assert.deepEqual(c.variants, want, label);
+      pairs += want.length;
+    }
+    const wrong = reports(m).map(([name]) => name);
+    for (const [name, other] of reports(m)) {
+      assert.ok(m.characters.some((c) => c.name === name && c.variants.length), label);
+      assert.ok(!wrong.includes(other), label);
+      assert.ok(!(caps.get(name) && caps.get(other)) && !numberApart(name, other), label);
+    }
+  }
+  assert.ok(pairs > 1000 && excused > 1000, `${pairs} similar, ${excused} excused`);
+});
+
+const numbered = (stem, n) => Array.from({ length: n }, (_, i) => `${stem}${i + 1}`);
+const letters = 'BCDFGHJKLMNPQRSTVWXZBCDFGHJKLM';
+
+test('variants: a crowd of numbered names does not use up the limit and hide a real pair', () => {
+  // same start (the prefix search) and same place of the one changed letter (the edit search)
+  for (const [crowd, a, b] of [
+    [numbered('GUARD ', 40), 'GUARD A', 'GUARD B'],
+    [numbered('GUARD ', 9), 'GUARD X', 'GUARD Y'],
+    [numbered('COP', 40), 'COP', 'COPPER'],
+    [numbered('AB', 40), 'AB', 'ABE'],
+  ]) {
+    const m = cast(...crowd, a, b);
+    assert.ok(char(m, b).variants.includes(a), `${a}/${b}`);
+    assert.ok(char(m, a).variants.includes(b), `${b}/${a}`);
+    for (const name of crowd) assert.ok(!char(m, name).variants.some((v) => crowd.includes(v)), name);
+  }
+  // the only partner of the longest name is below 25 numbered prefixes of it on the prefix stack
+  const ones = Array.from({ length: 26 }, (_, i) => `AB ${'1'.repeat(i + 1)}`);
+  assert.deepEqual(char(cast('A', 'AB', ...ones), ones[25]).variants, ['A']);
+});
+
+test('variants: a crowd of introduced names does not use up the limit and hide a real pair', () => {
+  const crowd = [...new Set(letters)].map((c) => `MART${c}`);
+  assert.ok(crowd.length >= 20);
+  const intro = `${crowd.join(', ')} wait.`;
+  const m = M('INT. A - DAY', '', intro, '', ...speak(...crowd, 'MARTA', 'MARTY'));
+  assert.ok(char(m, 'MARTY').variants.includes('MARTA'));
+  for (const name of crowd) assert.deepEqual(char(m, name).variants, ['MARTA', 'MARTY'], name);
+  // the only partner of the longest name is below 24 introduced prefixes of it on the prefix stack
+  const prefixes = Array.from({ length: 25 }, (_, i) => `ZO${'O'.repeat(i)}`);
+  const last = `${prefixes[24]}X`;
+  const deep = M('INT. A - DAY', '', `${[...prefixes, last].join(', ')} wait.`, '', ...speak('Z', ...prefixes, last));
+  assert.deepEqual(char(deep, last).variants, ['Z']);
+});
+
+test('variants: thousands of numbered and introduced names stay fast', () => {
+  const names = [...numbered('GUARD ', 3000), ...numbered('OFFICER', 3000),
+    ...Array.from({ length: 1500 }, (_, i) => `ZED${i.toString(26).toUpperCase().replace(/\d/g, (d) => 'QRSTUVWXYZ'[d])}`)];
+  const text = ['INT. A - DAY', '', `${names.join(', ')} wait.`, '', ...speak(...names)].join('\n');
+  const parsed = parseFountain(text);
+  const started = process.hrtime.bigint();
+  buildModel(parsed);
+  const ms = Number(process.hrtime.bigint() - started) / 1e6;
+  assert.ok(ms < 5000, `${ms} ms`);
 });
 
 test('the same name in another case, spacing or apostrophe is one character', () => {
@@ -418,14 +558,21 @@ const timed = (parse) => {
   buildModel(parse);
   return performance.now() - start;
 };
-const best = (parse) => {
-  let ms = Infinity;
-  for (let k = 0; k < 3 && !(ms < Infinity && ms > 1000); k++) ms = Math.min(ms, timed(parse));
-  return ms;
+// The best times at n and at 4n, taken in turns so that a busy spell on the machine slows both.
+// Three rounds, and three more before a case that looks too slow is reported.
+const GROWTH_LIMIT = (small) => 10 * Math.max(small, 50);
+const growth = (atN, at4n) => {
+  let small = Infinity, large = Infinity;
+  for (let round = 1; round <= 6; round++) {
+    small = Math.min(small, timed(atN));
+    large = Math.min(large, timed(at4n));
+    if (round % 3 === 0 && large < GROWTH_LIMIT(small)) break;
+  }
+  return [small, large];
 };
 
 // Growth, not speed: four times the input may take about four times as long (quadratic work
-// takes sixteen), whatever the machine. 25 ms is the floor below which timing is noise.
+// takes sixteen), whatever the machine. 50 ms is the floor below which timing is noise.
 test('scale: time grows linearly with hostile inputs', () => {
   const cases = {
     'distinct cues': [2000, (n) => speak(...many(n, (i) => `${word(i)} X`))],
@@ -437,9 +584,8 @@ test('scale: time grows linearly with hostile inputs', () => {
   };
   for (const [name, [n, lines]] of Object.entries(cases)) {
     timed(parsed(lines(200))); // warm up
-    const small = best(parsed(lines(n)));
-    const large = best(parsed(lines(4 * n)));
-    assert.ok(large < 10 * Math.max(small, 25), `${name}: ${Math.round(small)} ms, then ${Math.round(large)} ms at 4n`);
+    const [small, large] = growth(parsed(lines(n)), parsed(lines(4 * n)));
+    assert.ok(large < GROWTH_LIMIT(small), `${name}: ${Math.round(small)} ms, then ${Math.round(large)} ms at 4n`);
   }
 });
 
