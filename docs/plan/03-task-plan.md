@@ -47,11 +47,11 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 | 5 | PythonWorkspaceProjects ✅ | 4 | backend |
 | 6 | PythonProgressStore ✅ | 2 | backend |
 | 7 | PythonApiBridge ✅ | 4, 5, 6 | backend |
-| 8 | PythonAppWindowAndLauncher | 3, 7 | backend |
+| 8 | PythonAppWindowAndLauncher ✅ | 3, 7 | backend |
 | 9 | FountainParserCore ✅ | 1 | engine |
 | 10 | FountainParserConformance ✅ | 9 | engine |
 | 11 | FountainModel ✅ | 9 | engine |
-| 12 | PaginatorCore | 11 | engine |
+| 12 | PaginatorCore ✅ | 11 | engine |
 | 13 | PaginatorBreakRules | 12 | engine |
 | 14 | CheckRegistryAndCoreChecks ✅ | 11 | checks |
 | 15 | FormatAndTitlePageChecks | 14 | checks |
@@ -63,7 +63,7 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 | 21 | SpecAndGraders | 15, 16, 18, 19, 20 | checks |
 | 22 | ContentCompiler | 21 | pipeline |
 | 23 | ContentLint | 13, 17, 22 | pipeline |
-| 24 | TableReadEngine | 11 | engine |
+| 24 | TableReadEngine ✅ | 11 | engine |
 | 25 | FrontendShellFoundation ✅ | 3, 7 | frontend |
 | 26 | EditorAndProblemMarkers | 9, 25 | frontend |
 | 27 | PagePreviewRenderer | 13, 25 | frontend |
@@ -230,7 +230,7 @@ The `Api` class exposed to JS, free of any `webview` import, with the method set
   - Autosave: bad slot, traversal `for_id`, oversized text rejected; write then list then read then discard round trip; a failed replace leaves the previous draft; discarding a missing slot is not an error.
 - **Review focus**: no raw path accepted; error shapes uniform; the list in `api-methods.json` equals app plan 3.2 plus the four `autosave_*` methods (without `export_pdf` and `ai_*`, which tasks 44 and 47 add together with their tests and mock entries); a discarded draft leaves no file behind.
 
-## 8. PythonAppWindowAndLauncher
+## 8. PythonAppWindowAndLauncher ✅
 Window lifecycle, single instance, close prompt, navigation guard, `--preview`, and the launcher. Traces to: app plan 3.2 (`app.py`, `appcore.py`), 8.1, 10 (Navigation), 11.5.
 
 - **Depends on**: 3, 7
@@ -307,7 +307,7 @@ Scenes, characters, outline, stats, and the model-layer codes. Traces to: app pl
   - Totality: `buildModel` on every fuzz output of task 9 never throws.
 - **Review focus**: detection helpers are helpers, not parsing rules; no DOM; heuristics narrow with tests in both directions.
 
-## 12. PaginatorCore
+## 12. PaginatorCore ✅
 Layout constants, wrapping, element spacing, title page and the `PageModel`. Traces to: app plan 5.3 (grid, element table, vertical, wrapping, output, time estimate), 7 (model shape shared with the PDF); review 02a finding 2 (54 rows).
 
 - **Depends on**: 11
@@ -478,7 +478,7 @@ The lint of app plan 4.6, with the C2, C3, C4 and C6 gates. Traces to: app plan 
   - A fixture with `needsTwoSpaceLines` but trimmed text fails; `npm run content:lint` is green on the repo's `content/` as it stands.
 - **Review focus**: lint and runtime import the same engine modules so they cannot disagree; the report is stable and diffable; destructive options cannot wipe content. Size note: if over about 1,500 lines, split the Fountain-specific rules (C2, C3, C4, whitespace, page sanity) from the structural ones and say so in the PR.
 
-## 24. TableReadEngine
+## 24. TableReadEngine ✅
 Pure table-read logic: turns, voice assignment, reader state machine, highlight mapping. Traces to: app plan 6 (Design, Tests), R3, R4, 2.1 (speech injection); review 02a finding 12.
 
 - **Depends on**: 11

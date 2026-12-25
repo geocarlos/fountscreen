@@ -18,15 +18,17 @@ Updated at every implementation stop (handoff `04`, section 1).
 | 10 FountainParserConformance | [#8](https://github.com/geocarlos/fountscreen/pull/8) | Merged (`61da1b6`). Round 1 fix: two fixture lines came from the fountain.io sample and were replaced. |
 | 11 FountainModel | [#11](https://github.com/geocarlos/fountscreen/pull/11) | Merged (`b6d39d1`). Round 1 fix: quadratic time on names that differ only in punctuation. |
 | 14 CheckRegistryCore | [#14](https://github.com/geocarlos/fountscreen/pull/14) | Merged (`1b0e659`). Round 1 fixes: `parse.noNewProblems` passed a new defect of an old code; no way to count lines. |
+| 8 PythonAppWindowAndLauncher | [#15](https://github.com/geocarlos/fountscreen/pull/15) | Merged (`7661de6`). Fixes: no visible message on startup failures; a reset could skip the safety copy; stacked close prompts. |
+| 12 PaginatorCore | [#16](https://github.com/geocarlos/fountscreen/pull/16) | Merged (`6ec9da1`). Round 1 fix: guessed run columns lost text and merged words. `ENGINE_VERSION` 1.0.3. |
+| 24 TableReadEngine | [#17](https://github.com/geocarlos/fountscreen/pull/17) | Merged (`a475f96`). Round 1 fix: a lyric inside a speech dropped the dialogue after it. |
 | 25 FrontendShellFoundation | [#12](https://github.com/geocarlos/fountscreen/pull/12) | Merged (`3e7c0bd`). Round 1 fixes: hover contrast; the unsaved-work flag had no tests. |
 | Rule change (no task number) | [#13](https://github.com/geocarlos/fountscreen/pull/13) | Merged. The two owner decisions below. `ENGINE_VERSION` 1.0.2. |
 | Parser fix (no task number) | [#10](https://github.com/geocarlos/fountscreen/pull/10) | Merged (`e75248e`). Notes inside emphasis; quadratic time on long whitespace runs. `ENGINE_VERSION` 1.0.1. |
 
 **In progress (2026-12-25):**
-- Task 8 (`feat/python-app-window-launcher`, worktree `-workspace`): approved at `4b72225`; startup error messages being added.
-- Task 12 (`feat/paginator-core`, worktree `-engine`): review fixes. Task 24 (`feat/tableread-engine`, worktree `-parserfix`): in review. Task 26 (`feat/editor-problem-markers`, worktree `-progress`): being implemented.
+- Task 13 (`feat/paginator-break-rules`, worktree `-engine`): being implemented. Task 15 (`feat/checks-format-titlepage`, worktree `-checks`) and task 26 (`feat/editor-problem-markers`, worktree `-progress`): in review.
 
-**Resume at:** those, then tasks 13, 15 and 27.
+**Resume at:** those, then tasks 16 and 27.
 
 **Owner decisions (2026-12-25), recorded in app plan 5.1 and 5.2:**
 - `CUE_INCONSISTENT` skips names that differ only by a final number and names that are both introduced in capitals.
@@ -106,8 +108,11 @@ Probe: pywebview 6.2.1, Python 3.14.10, WebView2 Edg/159, the exact app plan 10 
   - New check families plug in through a family object listed in `checks/index.js`, with their own problem codes.
   - `dual.shown`'s page part fails closed until the page checks exist; `parse.codes` fails for a code no layer detects yet.
   - Task 23: the content lint should refuse `(a|a)+`-style `text.matches` patterns.
+- **Task 8 facts:** follow-up: a reset can still skip the safety copy if a file lock clears between two reads (`progress.py`; raise while the file is unavailable). The missing-WebView2 box was checked only by simulation.
+- **Task 12 facts for later tasks:** paginator warnings (`SCENE_NUMBER_CUT`, `TITLE_PAGE_OVERFLOW`) have no `en.json` strings yet (task 27 or 44). For the right speech of a dual block use `run.line`, not `row.src`. Open for the owner: consecutive centered lines are double-spaced, as the plan words it. Parser follow-up: `!*word*/* cut */ x` prints the boneyard.
+- **Task 24 facts for task 37:** keep one reader at a time and `dispose()` it; pass `window` or wrappers as `clock`; read `reader.state` after creating it. `model.js` undercounts words when a two-space line precedes a lyric.
 - **Task 25 facts for later tasks:**
-  - Manual check open until task 8 is merged: `uv run fountscreen --preview` shows the shell with the "course not built" notice, and the log has no CSP report.
+  - Manual check open (task 8 is merged): `uv run fountscreen --preview` shows the shell with the "course not built" notice, and the log has no CSP report.
   - `npm run smoke` runs the shell in headless Edge under the real CSP; extend it with each frontend task. `tests/js/fixtures/bridge-cases.json` runs against both the mock and the real Api: add a case for every new bridge rule.
   - Task 26 makes `openDialog` without `cancelValue` neutral. Tasks 28 and 35: `beforeunload`, a hung autosave call (warn the user), history after a refused Back.
   - Task 30 must put the settings returned by `choose_workspace` into the store.
