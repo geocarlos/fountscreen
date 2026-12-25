@@ -93,7 +93,7 @@ function nestedQuantifier(regex) {
   return false;
 }
 
-function patternProblem(regex) {
+export function patternProblem(regex) {
   try {
     new RegExp(regex, 'u');
   } catch {

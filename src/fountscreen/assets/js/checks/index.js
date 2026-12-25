@@ -7,10 +7,13 @@ import { elementFamily } from './element.js';
 import { headingFamily } from './heading.js';
 import { inlineFamily } from './inline.js';
 import { dialogueFamily } from './dialogue.js';
+import { formatFamily } from './format.js';
+import { titlePageFamily } from './titlepage.js';
 
 export { createContext, createRegistry, VOCABULARY } from './registry.js';
 
-const FAMILIES = [parseFamily, elementFamily, headingFamily, inlineFamily, dialogueFamily];
+const FAMILIES = [parseFamily, elementFamily, headingFamily, inlineFamily, dialogueFamily,
+  formatFamily, titlePageFamily];
 
 /** The registry with every family. */
 export const registry = createRegistry();
