@@ -73,7 +73,10 @@ function htmlText(markup) {
 test('shipped JS and HTML hold no UI text of their own', () => {
   assert.deepEqual(htmlText(html), []);
   for (const f of shipped.filter((x) => x.endsWith('.js') && !x.endsWith('bridge-mock.js'))) {
-    const found = [...fs.readFileSync(f, 'utf8').matchAll(ENGLISH)].map((m) => m[0]).filter((s) => !FALLBACKS.some((ok) => s.includes(ok)));
+    // a check's `example:` line is arguments for the registry's tests and the spec, never shown
+    let src = fs.readFileSync(f, 'utf8');
+    if (path.relative(assets, f).replaceAll('\\', '/').startsWith('js/checks/')) src = src.replace(/^\s*example: .*$/gm, '');
+    const found = [...src.matchAll(ENGLISH)].map((m) => m[0]).filter((s) => !FALLBACKS.some((ok) => s.includes(ok)));
     assert.deepEqual(found, [], f);
   }
 });
