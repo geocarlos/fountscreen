@@ -65,7 +65,7 @@ Collected from the plan reviews and from M's checkpoint section 4.
 - **Page numbers are an estimate.** 54 body rows (not 55), `(MORE)` at the cue column, extra blank lines in Action not kept, one page about one minute. The split-speech fixture (task 40) relies on the 54-row arithmetic.
 - **Heading with text directly below stays Action** (plus `HEAD_NO_BLANK_AFTER`); the spec is ambiguous and lessons must say only "not read as a heading".
 - **`expect:` compares the full emitted set** (errors, warnings and lookalike-info codes minus a fixed ignore list), so every FIX start must emit exactly the codes its step names; lookalike codes are hints and a step grades by `element.type`.
-- **The title-page hazard.** A first line like `Note: x` or `Cut to:` becomes a title page. The preview always shows the title page, and `TITLE_PAGE_SUSPECT` warns.
+- **The title-page hazard.** A first line like `Note: x` or `Cut to:` becomes a title page (a line that is only `FADE IN:` does not). The preview always shows the title page, and `TITLE_PAGE_SUSPECT` warns.
 - **Node and glob.** `node --test` needs a quoted glob on Node 22 and later (`npm test` handles it). Local Node is 26; CI is 24.
 - **Windows file locking.** Resolve Documents as a known folder (OneDrive redirection); retry atomic replaces (`replace_with_retry`); an open shell `cwd` inside `src/fountscreen/assets/content/` can lock `content:build` (`EPERM ... rename`): keep shells at the repo root and never `cd` into generated folders.
 - **Bash wrapper.** The Bash tool's wrapper breaks on heredocs containing apostrophes; write scripts to the scratchpad and run them by path.

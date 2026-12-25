@@ -1709,7 +1709,7 @@ Format check codes (stable ids, used in `expect:` lists and in feedback; this is
 | `TITLE_KEY_NO_COLON`, `TITLE_VALUE_NOT_INDENTED` | Title page key without a colon; continuation not indented |
 | `TITLE_PAGE_SUSPECT` | A first block such as `Note: x` was read as a title page (unknown key, no `Title`, or prose value) |
 | `SCENE_NUM_DUPLICATE` | Scene number reused |
-| `CUE_INCONSISTENT` | Two cue names that look like one person (`SAM` and `SAMMY`) |
+| `CUE_INCONSISTENT` | Two cue names that look like one person (`SAM` and `SAMMY`), unless they differ only by a final number or both are introduced in capitals |
 | `CUE_NOT_INTRODUCED` | Speaker's first mention in action is not in capitals |
 | `CHAT_STYLE_CUE` | `**NAME:** text` or `NAME: text` instead of a cue |
 

@@ -22,9 +22,10 @@ Updated at every implementation stop (handoff `04`, section 1).
 
 **Resume at:** those three, then tasks 12, 14 and 24 (they need task 11).
 
-**Open owner decisions:**
-- `CUE_INCONSISTENT` (before task 16): the rule also flags different characters such as `GUARD 1`/`GUARD 2`, `DAN`/`DANA`, `MARK`/`MARY`. Proposal: skip pairs that differ only by a final number, or that are both introduced in capitals.
-- A script that opens with `FADE IN:` or `CUT TO:` reads as a title page with `TITLE_PAGE_SUSPECT` (app plan 5.1). Proposal: treat an opening `FADE IN:` as a normal line.
+**Owner decisions (2026-12-25), recorded in app plan 5.1 and 5.2:**
+- `CUE_INCONSISTENT` skips names that differ only by a final number and names that are both introduced in capitals.
+- A first line that is only `FADE IN:` is not a title page. An opening `CUT TO:` still is, with `TITLE_PAGE_SUSPECT`.
+- Both go into one follow-up PR after task 11 (branch `fix/name-warning-and-fade-in`, worktree `-parserfix`). Tasks 14 to 16 need it.
 
 ## 2. Decided: real-window CSP result (task 1)
 
