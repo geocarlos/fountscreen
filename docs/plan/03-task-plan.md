@@ -53,7 +53,7 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 | 11 | FountainModel ✅ | 9 | engine |
 | 12 | PaginatorCore | 11 | engine |
 | 13 | PaginatorBreakRules | 12 | engine |
-| 14 | CheckRegistryAndCoreChecks | 11 | checks |
+| 14 | CheckRegistryAndCoreChecks ✅ | 11 | checks |
 | 15 | FormatAndTitlePageChecks | 14 | checks |
 | 16 | StructureCharacterAndPageChecks | 13, 14 | checks |
 | 17 | CleanupAndCompare | 14, 15 | checks |
@@ -336,7 +336,7 @@ The eight break rules with their invariants. Traces to: app plan 5.3 (Break rule
   - A loose performance guard (120-page script).
 - **Review focus**: the placeholder cut of task 12 is gone; rows consumed by `(MORE)` are counted; the invariants really run on generated, odd scripts (tiny widths, very long speeches, dual taller than a page).
 
-## 14. CheckRegistryAndCoreChecks
+## 14. CheckRegistryAndCoreChecks ✅
 The check registry mechanism and the check families that need only the parse and the model. Traces to: app plan 5.4 (check vocabulary: parse, element, heading, inline, dialogue, source), 14.2 (`checks/index.js` mechanism).
 
 - **Depends on**: 11
