@@ -14,7 +14,7 @@
 // Where the Fountain text and a reference parser disagree, the text wins (see tests/js/parser.test.js).
 
 /** Version of the parsing rules. Bump it when a rule change can move a content check. */
-export const ENGINE_VERSION = '1.0.0';
+export const ENGINE_VERSION = '1.0.1';
 
 /** Longer input (UTF-16 code units, about 2 MB) is refused with a TOO_LARGE error. */
 export const MAX_INPUT_CHARS = 2 * 1024 * 1024;
@@ -38,10 +38,12 @@ export const PARSER_CODES = Object.freeze([
 
 const HEADING = /^(?:INT\.?\/EXT|INT|EXT|EST|I\/E)(?:\.|\s)/i;
 const HEADING_PREFIX = /^(INT\.?\/EXT|INT|EXT|EST|I\/E)/i;
-const SCENE_NUM = /\s*#([A-Za-z0-9.-]+)#\s*$/;
+// No pattern may start with, or put next to a space-matching class, an unbounded `\s*`: on a long
+// run of spaces that backtracks quadratically. Such cases are written out as functions below.
+const SCENE_NUM_NAME = /^[A-Za-z0-9.-]+$/;
 // `s` flag everywhere a pattern uses `.`: a line may hold U+2028/U+2029, which `.` would not match.
 const CENTERED = /^>(.*)<$/s;
-const KEY_LINE = /^([A-Za-z][A-Za-z0-9 ]*?)\s*:(.*)$/s;
+const KEY_NAME = /^[A-Za-z][A-Za-z0-9 ]*$/;
 const KEY_WITHOUT_COLON = /^(?:title|credit|authors?|source|draft date|contact|copyright|revision)\s+\S/i;
 const KNOWN_KEYS = new Set(['title', 'credit', 'author', 'authors', 'source', 'notes',
   'draft date', 'date', 'contact', 'copyright', 'revision']);
@@ -49,6 +51,9 @@ const CONTROL = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/;
 const CONTROL_ALL = new RegExp(CONTROL.source, 'g');
 const NAME_SHAPE = /^\p{L}[\p{L}.'\- ]*$/u;
 const LONE_CUE_SHAPE = /^\p{L}+(?: \p{L}+){0,3}$/u;
+// Stands for each character of a note in the emphasis scan: like the note's own brackets it is
+// not a space, letter, digit or mark, so markers inside a note neither open nor close anything.
+const NOTE_MASK = '\uFFFC';
 
 const isWs = (c) => c === undefined || /\s/.test(c);
 const isWord = (c) => c !== undefined && /[\p{L}\p{N}]/u.test(c);
@@ -56,6 +61,24 @@ const isDigit = (c) => c !== undefined && /\p{N}/u.test(c);
 const endOfText = (s) => s.trimEnd().length;
 const firstNonSpace = (s) => s.length - s.trimStart().length;
 const isIndented = (s) => /^(\t| {3,})\S/.test(s);
+// Drop a final `^` (dual dialogue) and the space before it.
+const stripCaret = (s) => (s.endsWith('^') ? s.slice(0, -1).trimEnd() : s);
+// A `Key: value` line as { key, value }, or null.
+const keyLine = (s) => {
+  const colon = s.indexOf(':');
+  if (colon < 0) return null;
+  const key = s.slice(0, colon).trimEnd();
+  return KEY_NAME.test(key) ? { key, value: s.slice(colon + 1) } : null;
+};
+// A final `#1A#` as { number, index }, where `index` is the end of the text before it; or null.
+const sceneNumberOf = (s) => {
+  const t = s.trimEnd();
+  if (!t.endsWith('#')) return null;
+  const open = t.lastIndexOf('#', t.length - 2);
+  if (open < 0) return null;
+  const number = t.slice(open + 1, -1);
+  return SCENE_NUM_NAME.test(number) ? { number, index: t.slice(0, open).trimEnd().length } : null;
+};
 
 /**
  * @typedef {{line: number, col: number, offset: number}} Position
@@ -231,13 +254,16 @@ function parse(input, options) {
   for (const b of blocks) while (b.length && b[b.length - 1].text.trim() === '') b.pop();
 
   // ---- inline runs (emphasis + notes) -------------------------------------
-  const emphasis = (s, col0, flags, push, report) => {
+  // `notesAt` maps the column where a masked note starts to its end column and its run.
+  const emphasis = (s, col0, flags, notesAt, push, report) => {
     let buf = '', bufStart = 0;
     const noCloser = new Set();
     const add = (txt, col) => { if (!buf) bufStart = col; buf += txt; };
     const flush = (endCol) => { if (buf) push({ text: buf, start: bufStart, end: endCol, ...flags }); buf = ''; };
     let i = 0;
     while (i < s.length) {
+      const note = notesAt.get(col0 + i);
+      if (note) { flush(col0 + i); push(note.run); i = note.end - col0; continue; }
       const ch = s[i];
       if (ch === '\\' && (s[i + 1] === '*' || s[i + 1] === '_')) { add(s[i + 1], col0 + i); i += 2; continue; }
       if (ch === '*' || ch === '_') {
@@ -267,12 +293,13 @@ function parse(input, options) {
         if (closer > 0) {
           flush(col0 + i);
           const inner = s.slice(i + r, closer);
-          if (ch === '*' && (isWord(before) || isWord(s[closer + r]) || /^\p{N}(?:.*\p{N})?$/su.test(inner))) {
+          const printed = inner.replaceAll(NOTE_MASK, '').trim();
+          if (ch === '*' && (isWord(before) || isWord(s[closer + r]) || /^\p{N}(?:.*\p{N})?$/su.test(printed))) {
             report('EMPH_ACCIDENTAL', col0 + i, 'These asterisks turn the text between them italic or bold; if that is not wanted, escape them with a backslash.');
           }
           const f = { ...flags };
           if (ch === '_') f.underline = true; else { if (r !== 2) f.italic = true; if (r >= 2) f.bold = true; }
-          emphasis(inner, col0 + i + r, f, push, report);
+          emphasis(inner, col0 + i + r, f, notesAt, push, report);
           i = closer + r; continue;
         }
         if (okRun) {
@@ -304,15 +331,18 @@ function parse(input, options) {
         problem(code === 'EMPH_ACCIDENTAL' ? 'info' : 'warning', code, L.n, message, col);
       };
       const push = (r) => out.push({ ...r, line: L.n, text: expandTabs ? r.text.replace(/\t/g, '    ') : r.text });
-      let cursor = a;
-      const plain = (x, y) => { if (y > x) emphasis(L.text.slice(x, y), x, { italic: false, bold: false, underline: false }, push, report); };
+      // The whole line is scanned in one piece, notes masked, so emphasis can span a note.
+      const notesAt = new Map();
+      let scan = '', cursor = a;
       for (const nt of L.notes) {
         if (nt.b <= a || nt.a >= b) continue;
-        plain(cursor, Math.max(nt.a, a));
-        push({ text: L.text.slice(nt.a, nt.b), start: nt.a, end: nt.b, note: true, noteIndex: nt.index });
-        cursor = nt.b;
+        const start = Math.max(nt.a, a), end = Math.min(nt.b, b);
+        scan += L.text.slice(cursor, start) + NOTE_MASK.repeat(end - start);
+        notesAt.set(start, { end, run: { text: L.text.slice(nt.a, nt.b), start: nt.a, end: nt.b, note: true, noteIndex: nt.index } });
+        cursor = end;
       }
-      plain(cursor, b);
+      scan += L.text.slice(cursor, b);
+      emphasis(scan, a, { italic: false, bold: false, underline: false }, notesAt, push, report);
     }
     return out;
   };
@@ -338,14 +368,14 @@ function parse(input, options) {
     return { name, ext, extensions: [...ext.matchAll(/\(([^()]*)\)/g)].map((m) => m[1]) };
   };
   const looksLikeCue = (t) => {
-    const { name, ext } = cueParts(t.replace(/\s*\^$/, ''));
+    const { name, ext } = cueParts(stripCaret(t));
     return !!name && /\p{L}/u.test(name) && name === name.toUpperCase() && (!ext || ext.endsWith(')'));
   };
   // A name-shaped cue: letters, spaces, `.`, `'`, `-`, up to 4 words, optional extension. This
   // is what makes CUE_NO_BLANK_BEFORE fire; `The door SLAMS.` and `BANG!` stay silent.
   const looksLikeName = (t) => {
     if (HEADING.test(t) || !looksLikeCue(t)) return false;
-    const { name, ext } = cueParts(t.replace(/\s*\^$/, ''));
+    const { name, ext } = cueParts(stripCaret(t));
     if (ext && !/^(?:\s*\([^()]*\))+$/.test(ext)) return false;
     return NAME_SHAPE.test(name) && name.split(/\s+/).length <= 4;
   };
@@ -378,8 +408,8 @@ function parse(input, options) {
     let t = L.cls.trim();
     const forced = t[0] === '@';
     if (forced) t = t.slice(1).trim();
-    const dual = /\s*\^$/.test(t);
-    if (dual) t = t.replace(/\s*\^$/, '');
+    const dual = t.endsWith('^');
+    t = stripCaret(t);
     const { name, extensions } = cueParts(t);
     single('character', L, t, { name, extensions, forced, dual: dual ? 'right' : null });
     if (block.length - i === 1) problem('info', 'CUE_NO_DIALOGUE', L.n, 'Character cue has no dialogue below it.');
@@ -415,7 +445,7 @@ function parse(input, options) {
   function titleLeftovers(rest) {
     for (const L of rest) {
       const t = L.cls.trim();
-      if (isIndented(L.text) || (!/^\s/.test(L.text) && KEY_LINE.test(L.cls))) continue;
+      if (isIndented(L.text) || (!/^\s/.test(L.text) && keyLine(L.cls))) continue;
       if (KEY_WITHOUT_COLON.test(t)) problem('warning', 'TITLE_KEY_NO_COLON', L.n, 'This looks like a title page key but has no colon after it.', firstNonSpace(L.cls));
       else problem('warning', 'TITLE_VALUE_NOT_INDENTED', L.n, 'A title page value on its own line needs 3 spaces or a tab in front of it.', firstNonSpace(L.cls));
     }
@@ -423,19 +453,18 @@ function parse(input, options) {
 
   function titlePage(block) {
     if (HEADING.test(block[0].cls.trim()) || /^\s/.test(block[0].text)) return 0;
-    const first = KEY_LINE.exec(block[0].cls);
-    if (!first || first[2].trim().startsWith('//')) return 0;
+    const first = keyLine(block[0].cls);
+    if (!first || first.value.trim().startsWith('//')) return 0;
     const entries = [];
     let i = 0, entry = null;
     for (; i < block.length; i++) {
       const L = block[i];
-      const km = /^\s/.test(L.text) ? null : KEY_LINE.exec(L.cls);
+      const km = /^\s/.test(L.text) ? null : keyLine(L.cls);
       if (km) {
-        const key = km[1].trim();
+        const { key, value: v } = km;
         entry = { key, name: key.toLowerCase(), values: [], loc: null };
         entries.push(entry);
         entry._start = pos(L, 0);
-        const v = km[2];
         if (v.trim()) entry.values.push({ text: v.trim(), loc: range(L, L.cls.indexOf(v) + firstNonSpace(v), L, endOfText(L.cls)) });
         if (!KNOWN_KEYS.has(entry.name)) problem('info', 'TITLE_UNKNOWN_KEY', L.n, `Unrecognised title page key "${key}" (kept as metadata).`);
       } else if (entry && isIndented(L.text)) {
@@ -459,12 +488,12 @@ function parse(input, options) {
 
   // First block that looks like a title page whose keys lack their colons: stays action.
   function titleLookalike(block) {
-    const shaped = (L) => isIndented(L.text) || KEY_LINE.test(L.cls) || KEY_WITHOUT_COLON.test(L.cls.trim());
+    const shaped = (L) => isIndented(L.text) || keyLine(L.cls) || KEY_WITHOUT_COLON.test(L.cls.trim());
     if (!KEY_WITHOUT_COLON.test(block[0].cls.trim()) || !block.every(shaped)) return;
     // A single line that ends like a sentence is prose ("Title page of the world."), not a key.
     if (block.length === 1 && /[.!?]$/.test(block[0].cls.trim())) return;
     for (const L of block) {
-      if (KEY_WITHOUT_COLON.test(L.cls.trim()) && !KEY_LINE.test(L.cls)) {
+      if (KEY_WITHOUT_COLON.test(L.cls.trim()) && !keyLine(L.cls)) {
         problem('warning', 'TITLE_KEY_NO_COLON', L.n, 'This looks like a title page key but has no colon after it.', firstNonSpace(L.cls));
       }
     }
@@ -533,8 +562,8 @@ function parse(input, options) {
 
   function heading(L, text, forced) {
     let sceneNumber = null;
-    const m = SCENE_NUM.exec(text);
-    if (m) { sceneNumber = m[1]; text = text.slice(0, m.index); }
+    const num = sceneNumberOf(text);
+    if (num) { sceneNumber = num.number; text = text.slice(0, num.index); }
     const pm = forced ? null : HEADING_PREFIX.exec(text);
     single('scene_heading', L, text, { forced, sceneNumber, prefix: pm ? pm[1].toUpperCase() : null });
   }
