@@ -172,3 +172,94 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .view { max-width: 44rem; }
 #main:focus { outline: none; }
 .btn.danger { color: var(--danger); border-color: var(--danger); }
+
+/* task 26 */
+/* The Fountain editor. The textarea lies over one block per line (number, underlines, space dots) in a single scroll
+ * box, so the two cannot drift. Both must wrap alike: same font, padding, width and white-space. */
+.ed { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; }
+.ed-scroll {
+  --ed-pad: 8px;
+  flex: 1; min-height: 6rem; overflow: auto; background: var(--bg);
+  border: 1px solid var(--border-ui); border-radius: var(--radius);
+  scroll-padding-left: 5rem;
+}
+.ed-scroll:focus-within { outline: 3px solid var(--focus); outline-offset: 1px; }
+.ed-stack {
+  --ed-gutter: calc(var(--ed-digits, 2) * 1ch + 3ch);
+  position: relative; min-height: 100%;
+  font-family: var(--font-mono); font-size: 1rem; line-height: 1.5; tab-size: 4;
+  font-variant-ligatures: none; font-kerning: none;
+}
+.ed-mirror, .ed-input { white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; }
+.ed-mirror { counter-reset: ed-line; padding: var(--ed-pad) 0; color: transparent; }
+/* Layout containment keeps a keystroke from laying out every line again (a third of the time on 120 pages). */
+.ed-line {
+  counter-increment: ed-line; contain: layout; min-height: 1.5em;
+  padding: 0 var(--ed-pad) 0 calc(var(--ed-gutter) + var(--ed-pad));
+  /* The gutter's shade runs down every row of a wrapped line; the number box covers only the first. */
+  background: linear-gradient(var(--surface), var(--surface)) left / var(--ed-gutter) 100% no-repeat;
+}
+.ed-no {
+  float: left; width: var(--ed-gutter); height: 1.5em;
+  margin: 0 var(--ed-pad) 0 calc(-1 * (var(--ed-gutter) + var(--ed-pad)));
+  display: flex; justify-content: flex-end; gap: 0.5ch; padding-right: 0.75ch;
+  color: var(--text-muted); background: var(--surface); border-right: 3px solid var(--border-soft); white-space: pre;
+}
+.ed-no::before { content: ""; margin-right: auto; padding-left: 0.25ch; width: 1.25ch; }
+.ed-no::after { content: counter(ed-line); }
+.ed-input {
+  position: absolute; top: 0; left: var(--ed-gutter);
+  width: calc(100% - var(--ed-gutter)); height: 100%; margin: 0; padding: var(--ed-pad);
+  font: inherit; letter-spacing: inherit; font-variant-ligatures: none; font-kerning: none; tab-size: inherit;
+  color: var(--text); caret-color: var(--text); background: transparent; border: 0; outline: 0; resize: none; overflow: hidden;
+}
+.ed-input:focus-visible { outline: 0; } /* the scroll box carries the ring */
+
+/* No wrapping: the text sets the width and the numbers stay at the left edge. */
+.ed--nowrap .ed-stack { width: max-content; min-width: 100%; }
+.ed--nowrap .ed-mirror, .ed--nowrap .ed-input { white-space: pre; overflow-wrap: normal; }
+.ed--nowrap .ed-mirror { padding-right: 2ch; }
+.ed--nowrap .ed-no { position: sticky; left: 0; }
+/* The textarea scrolls under the numbers: cut off what would cover them (editor.js keeps the distance). */
+.ed--nowrap .ed-input { clip-path: inset(0 0 0 var(--ed-scrolled, 0px)); }
+
+/* Marks: a shape in the gutter and a line style under the text, so colour is never the only signal. */
+.ed-line--title-first > .ed-no::before { content: "T"; font-weight: 700; }
+.ed-line--title > .ed-no { border-right: 3px double var(--text-muted); }
+.ed-line--locked { background: var(--surface-2); }
+.ed-line--locked > .ed-no { background: var(--surface-2); border-right-style: dashed; border-right-color: var(--border-ui); }
+.ed-line--locked > .ed-no::before { content: "\25AA"; }
+.ed-line--spaces > .ed-no::before { content: "\2423"; font-weight: 700; color: var(--text); }
+.ed-line--info > .ed-no::before { content: "i"; font-weight: 700; color: var(--text); }
+.ed-line--warning > .ed-no::before { content: "\25B2"; color: var(--warning); }
+.ed-line--error > .ed-no::before { content: "\2715"; font-weight: 700; color: var(--danger); }
+.ed-mark--info, .ed-mark--warning, .ed-mark--error { text-decoration-line: underline; text-decoration-skip-ink: none; text-underline-offset: 3px; }
+.ed-mark--info { text-decoration-style: dotted; text-decoration-color: var(--text-muted); text-decoration-thickness: 2px; }
+.ed-mark--warning { text-decoration-style: dashed; text-decoration-color: var(--warning); text-decoration-thickness: 2px; }
+.ed-mark--error { text-decoration-style: wavy; text-decoration-color: var(--danger); text-decoration-thickness: 1px; }
+/* An empty line with a problem has no text to underline: a bar stands at its start. */
+.ed-line--warning:not(:has(span[class*="ed-mark"])) { box-shadow: inset calc(var(--ed-gutter) + 4px) 0 0 var(--warning); }
+.ed-line--error:not(:has(span[class*="ed-mark"])) { box-shadow: inset calc(var(--ed-gutter) + 4px) 0 0 var(--danger); }
+.ed-space { background: radial-gradient(circle at center, var(--text-muted) 0 1.5px, transparent 2px) left center / 1ch 1.5em repeat-x; }
+.ed-tab { background: linear-gradient(var(--text-muted), var(--text-muted)) center / calc(100% - 6px) 1px no-repeat; }
+
+.ed-here, .ed-size, .ed-hint { margin: 4px 0 0; font-size: 0.875rem; overflow-wrap: anywhere; }
+.ed-here:empty, .ed-size:empty { display: none; }
+.ed-here { max-height: 4.5em; overflow: auto; }
+.ed-size { color: var(--warning); }
+.ed-hint { color: var(--text-muted); }
+
+@media (forced-colors: active) {
+  .ed-scroll { forced-color-adjust: none; background: Canvas; border-color: CanvasText; }
+  .ed-scroll:focus-within { outline-color: Highlight; }
+  .ed-input { color: CanvasText; caret-color: CanvasText; }
+  .ed-no, .ed-line--locked > .ed-no { background: Canvas; color: CanvasText; border-right-color: CanvasText; }
+  .ed-line > .ed-no::before { color: CanvasText; }
+  .ed-line, .ed-line--locked { background: none; }
+  .ed-mark--info, .ed-mark--warning, .ed-mark--error { text-decoration-color: CanvasText; }
+  .ed-line--warning:not(:has(span[class*="ed-mark"])), .ed-line--error:not(:has(span[class*="ed-mark"])) {
+    box-shadow: inset calc(var(--ed-gutter) + 4px) 0 0 Highlight;
+  }
+  .ed-space { background-image: radial-gradient(circle at center, CanvasText 0 1.5px, transparent 2px); }
+  .ed-tab { background-image: linear-gradient(CanvasText, CanvasText); }
+}

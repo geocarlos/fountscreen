@@ -194,6 +194,17 @@ test('nav, shortcuts dialog and dialogs are named; focus goes in and comes back'
   assert.equal(dom.document.activeElement, opener);
 });
 
+test('a dialog without cancelValue never resolves to one of its buttons when it is dismissed', async () => {
+  const { cancelDialogs } = await import('../../src/fountscreen/assets/js/components/dialog.js');
+  const buttons = [{ label: 'Delete', value: 'delete' }, { label: 'Keep', value: 'keep' }];
+  const byEscape = openDialog({ title: 'T', buttons });
+  dom.document.querySelector('dialog').dispatchEvent({ type: 'cancel' });
+  assert.deepEqual(await byEscape, { value: null, text: '' });
+  const byNavigation = openDialog({ title: 'T', buttons });
+  cancelDialogs();
+  assert.deepEqual(await byNavigation, { value: null, text: '' });
+});
+
 test('the notice bar shows the recovery notice once, with a dismiss button, and the read-only fact after it', () => {
   const store = createStore({ progress: { notice: '<i>reset</i>', read_only: true }, version: '1', preview: false });
   const host = dom.document.createElement('div');

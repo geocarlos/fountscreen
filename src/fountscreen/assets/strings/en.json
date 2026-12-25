@@ -104,6 +104,33 @@
   "check.titlepage.value.wrong": "Line {line}: the value of \"{name}\" is not what is asked for. It reads \"{found}\".",
   "check.tooLarge": "This text is too large to check.",
   "check.unknown": "There is no check called {name}.",
+  "editor": {
+    "label": "Script text",
+    "lockedLine": "Locked line",
+    "lockedList": "Locked lines: {lines}.",
+    "lockedRefused": "That line is locked, so it was not changed.",
+    "noDrag": "Dragging text is off while some lines are locked. Use copy and paste.",
+    "nothingSelected": "Select some text on a line first.",
+    "problem": "{severity}: {message}",
+    "problemAt": "Line {line}, {severity}: {message}",
+    "problemsMany": "{count} problems.",
+    "problemsOne": "1 problem.",
+    "severity": {
+      "error": "error",
+      "info": "note",
+      "warning": "warning"
+    },
+    "spaceOnly": "This line holds only spaces",
+    "spaceOnlyAt": "Line {line} holds only spaces.",
+    "tabHint": "Tab inserts spaces. To leave the editor press Esc then Tab, or Ctrl+M.",
+    "tabIndents": "Tab inserts spaces again.",
+    "tabMovesFocus": "Tab now moves to the next control.",
+    "titlePage": "Title page",
+    "titlePageLines": "Title page: lines {from} to {to}.",
+    "tooLarge": "This script is larger than 500 KB. The editor and the page preview may feel slow; consider splitting it.",
+    "tooManyLines": "That is too many lines to change at once. Select 100 lines or fewer.",
+    "wouldBreak": "That would break a mark that is already there, so nothing changed."
+  },
   "nav": {
     "cheatsheet": "Cheat sheet",
     "home": "Course",
