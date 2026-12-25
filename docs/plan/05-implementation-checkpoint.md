@@ -4,6 +4,10 @@ Updated at every implementation stop (handoff `04`, section 1).
 
 ## 1. Status (2026-12-25)
 
+**Where things stand:** 20 of 55 tasks are merged (1 to 12, 14, 15, 20, 24 to 26). The session that was implementing stopped on its usage limit with tasks 13 and 47 unfinished. No PR is open.
+
+**`main` at `136e43b`**, checked locally after the last merge: 618 JS tests and 389 Python tests pass (3 skipped), `npm run smoke` passes, and CI on the merge was green. `content:lint` and `content:build` report "no content yet".
+
 | Task | PR | State |
 |---|---|---|
 | 1 RepoScaffoldingAndCi | [#1](https://github.com/geocarlos/fountscreen/pull/1) | Merged (`e83a774`) after the owner's CSP decision (section 2). |
@@ -14,7 +18,6 @@ Updated at every implementation stop (handoff `04`, section 1).
 | 6 PythonProgressStore | [#7](https://github.com/geocarlos/fountscreen/pull/7) | Merged (`020ba7d`). Approved with non-blocking findings; fixed: huge-int `OverflowError`, a newer-schema main written after load was overwritten at save. |
 | 7 PythonApiBridge | [#9](https://github.com/geocarlos/fountscreen/pull/9) | Merged (`c025c2c`). Round 1 fix: names with control characters made files that no bridge method could open again. |
 | 9 FountainParserCore | [#6](https://github.com/geocarlos/fountscreen/pull/6) | Merged (`169b868`). Round 1 fixes: quadratic hostile inputs, dual `^` chain. Round 2 fix: U+2028/U+2029 in a line made `.` patterns fail and the whole parse fell back to `PARSER_INTERNAL` (all such patterns now use the `s` flag; the fuzz fails on `PARSER_INTERNAL`). |
-
 | 10 FountainParserConformance | [#8](https://github.com/geocarlos/fountscreen/pull/8) | Merged (`61da1b6`). Round 1 fix: two fixture lines came from the fountain.io sample and were replaced. |
 | 11 FountainModel | [#11](https://github.com/geocarlos/fountscreen/pull/11) | Merged (`b6d39d1`). Round 1 fix: quadratic time on names that differ only in punctuation. |
 | 14 CheckRegistryCore | [#14](https://github.com/geocarlos/fountscreen/pull/14) | Merged (`1b0e659`). Round 1 fixes: `parse.noNewProblems` passed a new defect of an old code; no way to count lines. |
@@ -24,19 +27,39 @@ Updated at every implementation stop (handoff `04`, section 1).
 | 15 FormatAndTitlePageChecks | [#18](https://github.com/geocarlos/fountscreen/pull/18) | Merged (`4a2c24f`). Fixes: `Authors` did not satisfy `Author`; a skip rule hid sound-effect cues. |
 | 25 FrontendShellFoundation | [#12](https://github.com/geocarlos/fountscreen/pull/12) | Merged (`3e7c0bd`). Round 1 fixes: hover contrast; the unsaved-work flag had no tests. |
 | 26 EditorAndProblemMarkers | [#19](https://github.com/geocarlos/fountscreen/pull/19) | Merged. Fixes: refusal messages vanished; a refused IME composition left stale text on screen; locked blank lines could be deleted. |
+| 20 RubricFeedbackMessagesProgressRules | [#20](https://github.com/geocarlos/fountscreen/pull/20) | Merged (`9999a3f`). Fix: an issue without a message key rendered as "undefined". |
+| Server fix (no task number) | [#21](https://github.com/geocarlos/fountscreen/pull/21) | Merged (`136e43b`). Listen backlog raised from 5 to 128. Likely cause of the intermittent smoke failure; not reproduced end to end. |
 | Rule change (no task number) | [#13](https://github.com/geocarlos/fountscreen/pull/13) | Merged. The two owner decisions below. `ENGINE_VERSION` 1.0.2. |
 | Parser fix (no task number) | [#10](https://github.com/geocarlos/fountscreen/pull/10) | Merged (`e75248e`). Notes inside emphasis; quadratic time on long whitespace runs. `ENGINE_VERSION` 1.0.1. |
 
-**In progress (2026-12-25):**
-- Task 13 (`feat/paginator-break-rules`, worktree `-engine`), and task 20 (worktree `-workspace`): in review. Task 47 (`feat/python-claude-backend`, worktree `-parserfix`): in review.
+### Unfinished work (both committed locally, **not pushed**, worktrees clean)
 
-**Resume at:** those, then tasks 16 and 27.
+**Task 13 PaginatorBreakRules**: `feat/paginator-break-rules` at `47aa058`, worktree `../screenplay-tuts-engine`.
+- Review round 1 (on `50de9cf`) requested changes: a page could end on a parenthetical, and the invariant test missed one just before `(MORE)`. The implementer reports both fixed in `47aa058` (583 JS and 388 Python tests passed on its base).
+- **The re-review did not finish. There is no verdict on `47aa058`.**
+- Put in the PR body: one case still ends a page on a parenthetical (the speech has no legal split, has the page to itself, and unsplittable dual dialogue follows); a test caps it. Consecutive centered lines are separate blocks, so one can be left alone at the bottom of a page.
+- Next: rebase on `main` (4 behind, no conflicts in a trial merge), full suite, review, PR.
+
+**Task 47 PythonClaudeBackend**: `feat/python-claude-backend` at `6c639cc`, worktree `../screenplay-tuts-parserfix`.
+- Review **requested changes**. No fix is committed or in the worktree. Two blocking findings:
+  1. **Page script can read the stored API key and send without consent.** pywebview 6.2.1 resolves a JS function name by dotted `getattr` with no underscore filter (`webview/util.py`, `get_nested_attribute`), and `app.py` passes `js_api=self.api`. The reviewer reproduced `_ai._stored_key` and `_ai.generate(...)` with a dummy key. Suggested fix (untested): `js_api=None` and `window.expose` plain closures, or reject dotted names before dispatch. A facade of bound methods is not enough (`get_state.__self__`). Test it through `js_bridge_call`.
+  2. **The DPAPI wrapper is not thread-safe** (`ai.py`, about lines 86-103): each call redefines `Blob` and reassigns `argtypes` on the shared `crypt32`, so concurrent bridge calls raise `ctypes.ArgumentError`. Define both once on a private `ctypes.WinDLL` and add a threaded test.
+- **The traversal in finding 1 is already on `main`** (same `js_api`, checked in the installed pywebview). No key or billed call is behind it there yet, but `_workspace`, `_settings` and `_progress` are reachable by script running in the page. The strict CSP limits how script could get there.
+- Non-blocking: cancelled-early ids are never consumed; `ai_cancel()` with no id can be lost (task 50 must pass the id); add log capture to the error-kind test; SDK credential errors map to `unknown`; an unreadable stored key falls back silently to the environment credential; consider `open_telemetry=False`; add the SDK's `LICENSE-MIT` and the transitive dependencies to the notices before packaging; fix "MIT" to Apache-2.0 for the SDK in the app plan.
+- For task 50: the consent text should say another Claude model may answer, at its own rates, and the UI should show the returned `model`.
+- Next: fix, rebase on `main` (no conflicts in a trial merge), full suite, re-review, PR.
+
+**Resume at:** tasks 13 and 47 above. Tasks 17 and 19 are also ready and not started. Tasks 16 and 27 wait for 13.
 
 **Owner decisions (2026-12-25), recorded in app plan 5.1 and 5.2:**
 - `CUE_INCONSISTENT` skips names that differ only by a final number and names that are both introduced in capitals.
 - A first line that is only `FADE IN:` is not a title page. An opening `CUT TO:` still is, with `TITLE_PAGE_SUSPECT`.
 - Both are in PR #13. Text directly below an opening `FADE IN:` makes it a cue (Fountain rule); task 15 could add a hint.
-- **Open:** `MARA SMITH` introduced in capitals also counts as introducing `MARA`, so that pair is silent. Proposal: a name inside a longer name is not an introduction.
+
+**Open for the owner:**
+- `MARA SMITH` introduced in capitals also counts as introducing `MARA`, so that pair is silent. Proposal: a name inside a longer name is not an introduction.
+- Module opening order: content plan section 5 lets module 8 open after module 3, and module 9 need only 1 to 3. App plan 3.4 and task 20 require strict sequential unlocking, which is what was built. The content plan or the app plan needs to change.
+- Consecutive centered lines are double-spaced, as app plan 5.3 words it (task 12).
 
 ## 2. Decided: real-window CSP result (task 1)
 
@@ -115,7 +138,12 @@ Probe: pywebview 6.2.1, Python 3.14.10, WebView2 Edg/159, the exact app plan 10 
 - **Task 24 facts for task 37:** keep one reader at a time and `dispose()` it; pass `window` or wrappers as `clock`; read `reader.state` after creating it. `model.js` undercounts words when a two-space line precedes a lyric.
 - **Task 15 facts for later tasks:** tasks 22, 23, 26 and 28 must compile `content/data/craft-words.yml` and pass it as `ctx.data.craftWords`, or three codes detect nothing; task 17's emitted codes should require it. Content solutions need `> FADE IN:` (a bare one gives `TRANS_NOT_FORCED`).
 - **Task 26 facts for later tasks:** `setValue` replaces the textarea (use `editor.textarea` live); task 28 supplies `titlePage` from the parser and lists the editor shortcuts. Not tried: real IME, AltGr keyboard, screen reader, WebView2.
-- **Follow-up (small):** `server.py` keeps the default listen backlog of 5; set `request_queue_size` (likely cause of an intermittent smoke failure).
+- **Task 20 facts for later tasks:**
+  - Task 21: reject `passAt: 0` (it passes a rubric where every item fails) and step ids the progress store cannot record or that belong to another lesson (the lesson could never complete, locking the rest).
+  - Task 22: compile the unlock policy of `course.yml` to `manifest.unlock`; unknown values are treated as sequential and reported.
+  - Task 30: add lesson titles and links to `outcomeEvidence`; do not record `helped` when a learner revisits a passed step (the flag is sticky).
+  - Task 33 at the latest: fix the wording "Line 3 is scene heading." and "1 of 1 problems fixed".
+  - Test gap worth closing: nothing covers the rule that a started checkpoint never re-locks.
 - **Task 25 facts for later tasks:**
   - Manual check open (task 8 is merged): `uv run fountscreen --preview` shows the shell with the "course not built" notice, and the log has no CSP report.
   - `npm run smoke` runs the shell in headless Edge under the real CSP; extend it with each frontend task. `tests/js/fixtures/bridge-cases.json` runs against both the mock and the real Api: add a case for every new bridge rule.
@@ -129,3 +157,5 @@ Probe: pywebview 6.2.1, Python 3.14.10, WebView2 Edg/159, the exact app plan 10 
 - The docs worktree is `../screenplay-tuts-docs` on `main`.
 - Session 3 stopped mid-review of tasks 5, 6 and 9 (implementations committed in their worktrees, nothing pushed, no verdict saved). Session 4 committed the pending parser fixes, re-ran fresh reviews of all three, fixed the findings and merged them. Lesson: write each reviewer verdict to the scratchpad (or the PR) as soon as it arrives, so an interrupted session can resume without re-reviewing.
 - Session 5 (2026-12-25): the hook reads `--body-file` before the command runs, so write the file in an earlier call, never in the same command. `gh pr merge` without `--delete-branch` plus `git push origin --delete` keeps the worktree. Rebase an unpushed branch before its PR and check with `git range-diff`.
+- Session 5 ended on its 5-hour limit at 16:46 UTC on 2026-12-25 (reset 17:20 America/Sao_Paulo), with the task 13 re-review and the task 47 fixes in flight. Its reviewers' scripts, and the `check2.sh` it used, are only in its temporary scratchpad; don't rely on them.
+- Worktrees `-checks`, `-progress` and `-workspace` hold merged branches and can be removed. Merged local `feat/*` and `fix/*` branches can be deleted.

@@ -59,7 +59,7 @@ Status: v1, reviewed (2026-12-18, see `03a-task-plan-review.md`). Derived from `
 | 17 | CleanupAndCompare | 14, 15 | checks |
 | 18 | ProjectOperationsAndChecks | 16, 17 | checks |
 | 19 | CraftConvertTightenChecks | 12, 14 | checks |
-| 20 | RubricFeedbackMessagesProgressRules | 14 | checks |
+| 20 | RubricFeedbackMessagesProgressRules ✅ | 14 | checks |
 | 21 | SpecAndGraders | 15, 16, 18, 19, 20 | checks |
 | 22 | ContentCompiler | 21 | pipeline |
 | 23 | ContentLint | 13, 17, 22 | pipeline |
@@ -421,7 +421,7 @@ Coaching-only craft heuristics and the tighten/convert families. Traces to: app 
   - `convert.factsKept` accepts token groups in any order.
 - **Review focus**: coaching never gates; tuning is data-only; no taste judgements in messages.
 
-## 20. RubricFeedbackMessagesProgressRules
+## 20. RubricFeedbackMessagesProgressRules ✅
 Port the grading glue and the lesson-completion rules. Traces to: app plan 3.4, 5.4 (`rubric.js`, `feedback.js`), 14.2.
 
 - **Depends on**: 14
