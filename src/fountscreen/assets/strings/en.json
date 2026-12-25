@@ -1,1 +1,111 @@
-{}
+{
+  "bridge": {
+    "badCall": "The app tried to send an incomplete request.",
+    "unexpected": "The app returned an unexpected answer.",
+    "unreachable": "The app could not be reached."
+  },
+  "nav": {
+    "cheatsheet": "Cheat sheet",
+    "home": "Course",
+    "label": "Main",
+    "library": "My Scripts",
+    "prompts": "Prompt Workshop",
+    "sandbox": "Sandbox",
+    "settings": "Settings",
+    "shortcuts": "Shortcuts"
+  },
+  "notice": {
+    "dismiss": "Dismiss",
+    "mock": "Browser mock: nothing is saved.",
+    "preview": "Preview: separate data, every module unlocked.",
+    "progressReadOnly": "Progress is read-only: a newer version of the app saved it.",
+    "settingsReadOnly": "Settings are read-only: a newer version of the app saved them. Changes last until you close the app."
+  },
+  "settings": {
+    "reduced_motion": {
+      "auto": "Follow the system",
+      "label": "Reduce motion",
+      "off": "Never",
+      "on": "Always"
+    },
+    "theme": {
+      "auto": "Follow the system",
+      "dark": "Dark",
+      "label": "Theme",
+      "light": "Light"
+    }
+  },
+  "shell": {
+    "appName": "FountScreen",
+    "bridgeMissing": "The app did not start correctly. Please restart it.",
+    "lessonPane": "Lesson",
+    "mainPane": "Workspace",
+    "noAnswer": "The app is not answering.",
+    "retry": "Try again",
+    "routeChanged": "{title} opened",
+    "settingsNotSaved": "The setting could not be saved.",
+    "skip": "Skip to content",
+    "splitter": "Resize the lesson pane",
+    "startFailed": "The app could not start.",
+    "zoomChanged": "Zoom {percent}%"
+  },
+  "shortcuts": {
+    "action": "Action",
+    "caption": "Keyboard shortcuts",
+    "close": "Close",
+    "keys": "Keys",
+    "row": {
+      "check": "Check the current step",
+      "escape": "Close a dialog",
+      "hint": "Show a hint",
+      "next": "Next step",
+      "previous": "Previous step",
+      "save": "Save",
+      "shortcuts": "Show or hide this list",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoomReset": "Reset zoom"
+    },
+    "title": "Keyboard shortcuts"
+  },
+  "toast": {
+    "dismiss": "Dismiss message"
+  },
+  "view": {
+    "back": "Back to the course",
+    "cheatsheet": {
+      "body": "A short reference for Fountain, module by module.",
+      "title": "Cheat sheet"
+    },
+    "comingLater": "This screen is not ready yet.",
+    "courseNotBuilt": "The course is not built yet, so there are no lessons to open. Run npm run content:build, then start the app again.",
+    "home": {
+      "action": "Open the sandbox",
+      "body": "Your lessons will be listed here.",
+      "title": "Course"
+    },
+    "lesson": {
+      "body": "The editor and page preview will appear here.",
+      "title": "Lesson {id}"
+    },
+    "library": {
+      "body": "Your scripts and projects will be listed here.",
+      "title": "My Scripts"
+    },
+    "project": {
+      "body": "Title page, drafts and parts of this project.",
+      "title": "Project {name}"
+    },
+    "prompts": {
+      "body": "Write and test prompts for screenplay drafts.",
+      "title": "Prompt Workshop"
+    },
+    "sandbox": {
+      "body": "A free editor with a page preview.",
+      "title": "Sandbox"
+    },
+    "settings": {
+      "title": "Settings"
+    }
+  }
+}

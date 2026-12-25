@@ -9,7 +9,7 @@ licence text has to travel with this repository are listed under "Dev-only and t
 
 | Component | Version | License | Where |
 |---|---|---|---|
-| (none yet) | | | |
+| [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) (variable woff2), (c) 2020 The Plus Jakarta Sans Project Authors | variable font | SIL Open Font License 1.1; full text in [OFL.txt](src/fountscreen/assets/fonts/OFL.txt), shipped beside the font | `src/fountscreen/assets/fonts/` |
 
 ## Dev-only and test material (not shipped)
 
