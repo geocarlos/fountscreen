@@ -131,6 +131,35 @@
     "tooManyLines": "That is too many lines to change at once. Select 100 lines or fewer.",
     "wouldBreak": "That would break a mark that is already there, so nothing changed."
   },
+  "feedback": {
+    "blank": {
+      "empty": "Blank {blank} is empty. Type an answer.",
+      "summary": "{correct} of {total} blanks are right.",
+      "wrong": "Blank {blank} is not right yet. Check it and try again."
+    },
+    "defect": {
+      "hidden": "One more problem is still hidden. Read the page line by line.",
+      "summary": "{fixed} of {total} problems fixed."
+    },
+    "hint": {
+      "label": "Hint {n} of {total}",
+      "none": "There are no more hints."
+    },
+    "rubric": {
+      "bonus": "Bonus: {met} of {total} extra goals met. These are optional.",
+      "summary": "{met} of {total} goals met."
+    },
+    "solution": {
+      "available": "You can show the solution now.",
+      "lockedMany": "The solution is offered after {left} more failed checks. You can ask for it now.",
+      "lockedOne": "The solution is offered after 1 more failed check. You can ask for it now."
+    },
+    "tag": {
+      "empty": "Line {line} has no label yet.",
+      "summary": "{correct} of {total} lines are labelled correctly.",
+      "wrong": "Line {line} is {expected}."
+    }
+  },
   "nav": {
     "cheatsheet": "Cheat sheet",
     "home": "Course",
@@ -147,6 +176,10 @@
     "preview": "Preview: separate data, every module unlocked.",
     "progressReadOnly": "Progress is read-only: a newer version of the app saved it.",
     "settingsReadOnly": "Settings are read-only: a newer version of the app saved them. Changes last until you close the app."
+  },
+  "rubric": {
+    "badItem": "Item {n} is not set up correctly.",
+    "item": "Item {n}"
   },
   "settings": {
     "reduced_motion": {
