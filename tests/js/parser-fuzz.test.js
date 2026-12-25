@@ -4,51 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseFountain, PARSER_CODES } from '../../src/fountscreen/assets/js/fountain/parser.js';
 import { listFixtures, loadFixture } from './helpers/fixtures.js';
+import { rng, randomText, mutate } from './helpers/fuzz.js';
 
 const SEED = Number(process.env.FOUNTAIN_FUZZ_SEED) || 20261219;
 const ROUNDS = Number(process.env.FOUNTAIN_FUZZ_ROUNDS) || 1500;
-
-// mulberry32: small, fast, good enough for test input.
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const TOKENS = ['INT. ', 'EXT. ', 'EST. ', 'I/E ', 'INT ', 'MARA', 'DEV', 'JOE (V.O.)', 'JOE (O.S.', "(cont'd)", 'Hello there.', 'He waits.', 'CUT TO:', 'FADE OUT.',
-  ' - DAY', ' #1A#', '*', '**', '***', '_', '\\*', '\\', '^', '@', '!', '.', '..', '#', '##', '=', '===', '~', '>', '<', '> ', '(', ')', '(beat)', '[[', ']]', '/*', '*/',
-  'Title:', 'Author: A', 'Note: x', 'Draft date 2026', '    ', '\t', '\u0020\u0020', ' ', 'é', '😀', '\f', '\u0001', '\uFEFF', 'R2D2', 'The door SLAMS.', 'BANG!', ': ', '"', '\u2028', '\u2029', '\u0085'];
-const GLUE = ['', '', '', ' ', ''];
-const BREAKS = ['\n', '\n', '\n\n', '\n\n', '\r\n', '\r', '\n\u0020\u0020\n', '\n'];
-
-function randomText(rand) {
-  const pick = (arr) => arr[Math.floor(rand() * arr.length)];
-  let out = '';
-  const pieces = 1 + Math.floor(rand() * 40);
-  for (let i = 0; i < pieces; i++) {
-    out += pick(TOKENS) + pick(GLUE);
-    if (rand() < 0.35) out += pick(BREAKS);
-  }
-  return out;
-}
-
-function mutate(text, rand) {
-  let s = text;
-  const edits = 1 + Math.floor(rand() * 4);
-  for (let i = 0; i < edits; i++) {
-    const at = Math.floor(rand() * (s.length + 1));
-    const r = rand();
-    if (r < 0.4) s = s.slice(0, at) + s.slice(at + 1 + Math.floor(rand() * 3));
-    else if (r < 0.8) s = s.slice(0, at) + TOKENS[Math.floor(rand() * TOKENS.length)] + s.slice(at);
-    else s = s.slice(0, at) + BREAKS[Math.floor(rand() * BREAKS.length)] + s.slice(at);
-  }
-  return s;
-}
 
 const CONTROL_ALL = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/g;
 const normalised = (t) => t.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(CONTROL_ALL, ' ');
