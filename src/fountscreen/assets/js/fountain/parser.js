@@ -14,7 +14,7 @@
 // Where the Fountain text and a reference parser disagree, the text wins (see tests/js/parser.test.js).
 
 /** Version of the parsing rules. Bump it when a rule change can move a content check. */
-export const ENGINE_VERSION = '1.0.1';
+export const ENGINE_VERSION = '1.0.2';
 
 /** Longer input (UTF-16 code units, about 2 MB) is refused with a TOO_LARGE error. */
 export const MAX_INPUT_CHARS = 2 * 1024 * 1024;
@@ -43,6 +43,8 @@ const HEADING_PREFIX = /^(INT\.?\/EXT|INT|EXT|EST|I\/E)/i;
 const SCENE_NUM_NAME = /^[A-Za-z0-9.-]+$/;
 // `s` flag everywhere a pattern uses `.`: a line may hold U+2028/U+2029, which `.` would not match.
 const CENTERED = /^>(.*)<$/s;
+// An opening transition, not a title page key, when it is all there is on the first line.
+const OPENING_FADE = /^FADE IN:$/i;
 const KEY_NAME = /^[A-Za-z][A-Za-z0-9 ]*$/;
 const KEY_WITHOUT_COLON = /^(?:title|credit|authors?|source|draft date|contact|copyright|revision)\s+\S/i;
 const KNOWN_KEYS = new Set(['title', 'credit', 'author', 'authors', 'source', 'notes',
@@ -451,8 +453,11 @@ function parse(input, options) {
     }
   }
 
+  // How many lines of the first block the title page takes. A first line that is only `FADE IN:`
+  // takes none, so the block reads as it would anywhere lower down.
   function titlePage(block) {
-    if (HEADING.test(block[0].cls.trim()) || /^\s/.test(block[0].text)) return 0;
+    const head = block[0].cls.trim(); // notes and boneyard are masked, so they do not count
+    if (HEADING.test(head) || OPENING_FADE.test(head) || /^\s/.test(block[0].text)) return 0;
     const first = keyLine(block[0].cls);
     if (!first || first.value.trim().startsWith('//')) return 0;
     const entries = [];

@@ -15,8 +15,8 @@
 // Not ported: the two full scripts and the indentation fixture (copyrighted text), and
 // Sections-Complex (not in the task list). Of the inline-string tests in FNScriptTests.m, the two
 // title page ones are ported below with our own title. Not ported: testElementDescription and
-// testScriptDescription (their text starts with "FADE IN:", which the title-page rule above reads
-// as a title page, and the latter tests the reference's writer), testInitFromString and
+// testScriptDescription (they test the reference's own description strings and writer; an opening
+// "FADE IN:" is action here too, never a title page), testInitFromString and
 // testLoadString (only check that an object exists), testLoadFile (loads a copyrighted script).
 
 import { test } from 'node:test';
