@@ -193,6 +193,7 @@ class ProgressStore:
         self.read_only = False
         self.unavailable = False   # main file exists but cannot be read: writes refused until load() works
         self.notice = ""
+        self.reset_copy: Path | None = None  # safety copy made by the last reset("all"), if there was a file
         self.load()
 
     def set_project_exists(self, project_exists: Callable[[str], bool]) -> None:
@@ -424,10 +425,18 @@ class ProgressStore:
                 self._project_invalid = False
             return self.snapshot()
 
-    def _safety_copy_before_reset(self) -> None:
+    def _safety_copy_before_reset(self) -> "Path | None":
+        """Copy what a reset would lose; returns the copy, or None when there is no file to copy."""
         with self._lock:
-            if self.read_only or self.unavailable or not self.path.exists():
-                return  # _commit refuses (or there is nothing to keep)
+            if self.unavailable:
+                self.load()  # the lock may have cleared; _commit would reload and reset without a copy
+            if self.read_only or self.unavailable:
+                return None  # _commit refuses
+            # No main file (a damaged one was set aside): what was recovered is in the backup, which the
+            # second save after the reset would overwrite.
+            source = self.path if self.path.exists() else self.backup_path
+            if not source.exists():
+                return None
             stamp = time.strftime("%Y%m%dT%H%M%S", time.gmtime())
             for n in range(100):
                 suffix = "" if n == 0 else f"-{n}"
@@ -435,8 +444,8 @@ class ProgressStore:
                 if dst.exists():
                     continue
                 try:
-                    shutil.copyfile(self.path, dst)
-                    return
+                    shutil.copyfile(source, dst)
+                    return dst
                 except OSError as exc:
                     raise ProgressError(
                         f"Progress was not reset: the safety copy failed ({exc.strerror or exc}).") from exc
@@ -447,7 +456,7 @@ class ProgressStore:
         if not isinstance(scope, str):
             raise ProgressError("scope must be a string")
         if scope == "all":
-            self._safety_copy_before_reset()
+            self.reset_copy = self._safety_copy_before_reset()
 
             def mutate(d: dict) -> None:
                 fresh = _empty()
