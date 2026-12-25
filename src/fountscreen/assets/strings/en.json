@@ -162,6 +162,13 @@
     },
     "title": "Keyboard shortcuts"
   },
+  "tableread": {
+    "error": "Reading stopped because the voice failed. Read the script below.",
+    "fewVoices": "Few voices installed; add more in Windows Settings > Time & language > Speech.",
+    "stalled": "The voice stopped responding, so reading stopped. Read the script below, or press Play to try again.",
+    "unavailable": "No offline English voice is installed. Read the script below; this step works without sound.",
+    "voicesReused": "There are more speakers than voices, so some characters share one."
+  },
   "toast": {
     "dismiss": "Dismiss message"
   },
