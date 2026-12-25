@@ -31,7 +31,7 @@ class SettingsTests(unittest.TestCase):
         s.apply({"theme": "dark", "zoom": 1.5, "reduced_motion": "on", "editor_width": 500,
                  "pdf_paper": "a4", "ai_model": "claude-x-1",
                  "page": {"zoom": 1.2, "show_notes": False, "show_scene_numbers": "on",
-                          "contd_after_action": True},
+                          "contd_after_action": False},
                  "tableread": {"enabled": False, "rate": 1.5, "narrator": True, "read_headings": True},
                  "editor": {"font_size": 18, "show_whitespace": True, "wrap": False}})
         self.assertTrue(s.set_workspace_dir("D:\\Scripts"))
@@ -41,11 +41,18 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(t, s)
         self.assertEqual((t.theme, t.zoom, t.pdf_paper, t.workspace_dir), ("dark", 1.5, "a4", "D:\\Scripts"))
         self.assertEqual(t.page, {"zoom": 1.2, "show_notes": False, "show_scene_numbers": "on",
-                                  "contd_after_action": True})
+                                  "contd_after_action": False})
         self.assertEqual(t.tableread["rate"], 1.5)
         self.assertEqual(t.editor, {"font_size": 18, "show_whitespace": True, "wrap": False})
         self.assertEqual(t.window, {"width": 900, "height": 700, "maximized": True})
         self.assertEqual(t.schema_version, SCHEMA_VERSION)
+
+    def test_contd_after_action_is_on_unless_stored_off(self):
+        self.assertIs(Settings().page["contd_after_action"], True)
+        s = Settings()
+        s.apply({"page": {"contd_after_action": False}})
+        self.assertTrue(s.save())
+        self.assertIs(Settings.load().page["contd_after_action"], False)
 
     def test_dropped_fields_are_gone(self):
         names = set(Settings().to_json())

@@ -1,0 +1,20 @@
+{
+  "grid": {"cell":7.2,"row":12,"topRows":6,"bodyRows":54,"cols":85},
+  "pages": [
+    { "number": 1, "rows": [
+      {"row":0,"kind":"scene_heading","col":15,"text":"INT. GLASSHOUSE - DAY","runs":[{"text":"INT. GLASSHOUSE - DAY","line":12,"col":0}],"src":{"line":12,"col":0,"elementIndex":1},"flags":[]},
+      {"row":2,"kind":"action","col":15,"text":"A single pane cracks.","runs":[{"text":"A single pane cracks.","line":14,"col":0}],"src":{"line":14,"col":0,"elementIndex":2},"flags":[]}
+    ] }
+  ],
+  "titlePage": { "rows": [
+    {"row":16,"kind":"title","col":36,"text":"THE GLASS ORCHARD","runs":[{"text":"THE GLASS ORCHARD","line":2,"col":7,"bold":true,"underline":true}],"src":{"line":2,"col":7,"elementIndex":0},"flags":[]},
+    {"row":18,"kind":"credit","col":40,"text":"written by","runs":[{"text":"written by","line":3,"col":8}],"src":{"line":3,"col":8,"elementIndex":0},"flags":[]},
+    {"row":20,"kind":"author","col":40,"text":"Ines Varga","runs":[{"text":"Ines Varga","line":4,"col":8}],"src":{"line":4,"col":8,"elementIndex":0},"flags":[]},
+    {"row":22,"kind":"source","col":35,"text":"after a family story","runs":[{"text":"after a family story","line":5,"col":8}],"src":{"line":5,"col":8,"elementIndex":0},"flags":[]},
+    {"row":51,"kind":"meta","col":15,"text":"(c) 2026","runs":[{"text":"(c) 2026","line":10,"col":11}],"src":{"line":10,"col":11,"elementIndex":0},"flags":[]},
+    {"row":52,"kind":"contact","col":15,"text":"Ines Varga","runs":[{"text":"Ines Varga","line":8,"col":4}],"src":{"line":8,"col":4,"elementIndex":0},"flags":[]},
+    {"row":53,"kind":"contact","col":15,"text":"ines@example.invalid                            2 March 2026","runs":[{"text":"ines@example.invalid","line":9,"col":4,"part":"contact"},{"text":"                            "},{"text":"2 March 2026","line":6,"col":12,"part":"draft_date"}],"src":{"line":9,"col":4,"elementIndex":0},"flags":[]}
+  ] },
+  "stats": {"pageCount":1,"lastPageRows":3,"pages":0.1,"minutes":0.1,"rowsTotal":3},
+  "warnings": []
+}

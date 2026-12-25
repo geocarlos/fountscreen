@@ -14,7 +14,7 @@
 // Where the Fountain text and a reference parser disagree, the text wins (see tests/js/parser.test.js).
 
 /** Version of the parsing rules. Bump it when a rule change can move a content check. */
-export const ENGINE_VERSION = '1.0.2';
+export const ENGINE_VERSION = '1.0.3';
 
 /** Longer input (UTF-16 code units, about 2 MB) is refused with a TOO_LARGE error. */
 export const MAX_INPUT_CHARS = 2 * 1024 * 1024;
@@ -86,10 +86,35 @@ const sceneNumberOf = (s) => {
  * @typedef {{line: number, col: number, offset: number}} Position
  * @typedef {{start: Position, end: Position}} Range
  * @typedef {{level: 'error'|'warning'|'info', code: string, line: number, col?: number, message: string}} Problem
- * @typedef {{type: string, text: string, loc: Range, runs?: object[]}} Element
+ * @typedef {{type: string, text: string, loc: Range, runs?: object[], textCol?: number}} Element
+ *   A run's characters were typed at `start` and on, unless it has `cols` (see runColumns).
+ *   `textCol`: the column where `text` starts, only on a forced cue with spaces after `@`.
  * @typedef {{elements: Element[], titlePage: Element|null, notes: object[], boneyards: object[],
  *   problems: Problem[], lineCount: number}} ParseResult
  */
+
+// The source columns of a run's text, for the runs where they do not simply count up from
+// `start`: entries `[index in the printed text, column]`, each holding until the next one, and
+// `[index, column, true]` for expanded tabs (one column for every four spaces). `breaks` are
+// `[index in the unexpanded text, column]` where an escape skipped a backslash.
+function runColumns(text, start, breaks, tabbed) {
+  const columns = [[0, start]];
+  const mark = (entry) => {
+    if (columns[columns.length - 1][0] === entry[0]) columns[columns.length - 1] = entry;
+    else columns.push(entry);
+  };
+  let col = start, printed = 0, next = 0, inTabs = false;
+  for (let i = 0; i < text.length; i++) {
+    const jump = next < breaks.length && breaks[next][0] === i;
+    if (jump) col = breaks[next++][1];
+    const tab = tabbed && text[i] === '\t';
+    if (jump || tab !== inTabs) mark(tab ? [printed, col, true] : [printed, col]);
+    inTabs = tab;
+    printed += tab ? 4 : 1;
+    col++;
+  }
+  return columns;
+}
 
 function emptyResult(problems, lineCount) {
   return { elements: [], titlePage: null, notes: [], boneyards: [], problems, lineCount };
@@ -258,16 +283,26 @@ function parse(input, options) {
   // ---- inline runs (emphasis + notes) -------------------------------------
   // `notesAt` maps the column where a masked note starts to its end column and its run.
   const emphasis = (s, col0, flags, notesAt, push, report) => {
-    let buf = '', bufStart = 0;
+    let buf = '', bufStart = 0, next = 0, breaks = null;
     const noCloser = new Set();
-    const add = (txt, col) => { if (!buf) bufStart = col; buf += txt; };
-    const flush = (endCol) => { if (buf) push({ text: buf, start: bufStart, end: endCol, ...flags }); buf = ''; };
+    // `at` is the column `txt` was typed at, which for an escaped character is after `col`
+    const add = (txt, col, at = col) => {
+      if (!buf) { bufStart = col; next = col; }
+      if (at !== next) (breaks || (breaks = [])).push([buf.length, at]);
+      buf += txt;
+      next = at + txt.length;
+    };
+    const flush = (endCol) => {
+      if (buf) push({ text: buf, start: bufStart, end: endCol, ...flags, ...(breaks && { breaks }) });
+      buf = '';
+      breaks = null;
+    };
     let i = 0;
     while (i < s.length) {
       const note = notesAt.get(col0 + i);
       if (note) { flush(col0 + i); push(note.run); i = note.end - col0; continue; }
       const ch = s[i];
-      if (ch === '\\' && (s[i + 1] === '*' || s[i + 1] === '_')) { add(s[i + 1], col0 + i); i += 2; continue; }
+      if (ch === '\\' && (s[i + 1] === '*' || s[i + 1] === '_')) { add(s[i + 1], col0 + i, col0 + i + 1); i += 2; continue; }
       if (ch === '*' || ch === '_') {
         let r = 0; while (s[i + r] === ch) r++;
         const okRun = ch === '*' ? r <= 3 : r === 1;
@@ -332,7 +367,11 @@ function parse(input, options) {
         seen.add(code);
         problem(code === 'EMPH_ACCIDENTAL' ? 'info' : 'warning', code, L.n, message, col);
       };
-      const push = (r) => out.push({ ...r, line: L.n, text: expandTabs ? r.text.replace(/\t/g, '    ') : r.text });
+      const push = ({ breaks, ...r }) => {
+        const tabbed = expandTabs && !r.note && r.text.includes('\t');
+        if (breaks || tabbed) r.cols = runColumns(r.text, r.start, breaks || [], tabbed);
+        out.push({ ...r, line: L.n, text: expandTabs ? r.text.replace(/\t/g, '    ') : r.text });
+      };
       // The whole line is scanned in one piece, notes masked, so emphasis can span a note.
       const notesAt = new Map();
       let scan = '', cursor = a;
@@ -409,11 +448,16 @@ function parse(input, options) {
     const L = block[i];
     let t = L.cls.trim();
     const forced = t[0] === '@';
-    if (forced) t = t.slice(1).trim();
+    let gap = 0;
+    if (forced) {
+      gap = t.length - 1 - t.slice(1).trimStart().length;
+      t = t.slice(1).trim();
+    }
     const dual = t.endsWith('^');
     t = stripCaret(t);
     const { name, extensions } = cueParts(t);
-    single('character', L, t, { name, extensions, forced, dual: dual ? 'right' : null });
+    single('character', L, t, { name, extensions, forced, dual: dual ? 'right' : null,
+      ...(gap && { textCol: firstNonSpace(L.cls) + 1 + gap }) });
     if (block.length - i === 1) problem('info', 'CUE_NO_DIALOGUE', L.n, 'Character cue has no dialogue below it.');
     let group = [];
     const flush = () => {
@@ -470,7 +514,7 @@ function parse(input, options) {
         entry = { key, name: key.toLowerCase(), values: [], loc: null };
         entries.push(entry);
         entry._start = pos(L, 0);
-        if (v.trim()) entry.values.push({ text: v.trim(), loc: range(L, L.cls.indexOf(v) + firstNonSpace(v), L, endOfText(L.cls)) });
+        if (v.trim()) entry.values.push({ text: v.trim(), loc: range(L, L.cls.indexOf(':') + 1 + firstNonSpace(v), L, endOfText(L.cls)) });
         if (!KNOWN_KEYS.has(entry.name)) problem('info', 'TITLE_UNKNOWN_KEY', L.n, `Unrecognised title page key "${key}" (kept as metadata).`);
       } else if (entry && isIndented(L.text)) {
         entry.values.push({ text: L.cls.trim(), loc: range(L, firstNonSpace(L.cls), L, endOfText(L.cls)) });

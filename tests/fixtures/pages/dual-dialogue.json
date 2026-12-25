@@ -1,0 +1,17 @@
+{
+  "grid": {"cell":7.2,"row":12,"topRows":6,"bodyRows":54,"cols":85},
+  "pages": [
+    { "number": 1, "rows": [
+      {"row":0,"kind":"scene_heading","col":15,"text":"EXT. JETTY - DAY","runs":[{"text":"EXT. JETTY - DAY","line":1,"col":0}],"src":{"line":1,"col":0,"elementIndex":0},"flags":[]},
+      {"row":2,"kind":"action","col":15,"text":"NILS and ODILE shout over the engine.","runs":[{"text":"NILS and ODILE shout over the engine.","line":3,"col":0}],"src":{"line":3,"col":0,"elementIndex":1},"flags":[]},
+      {"row":4,"kind":"dual","col":24,"text":"NILS                          ODILE","runs":[{"text":"NILS","line":5,"col":0,"part":"character"},{"text":"                          "},{"text":"ODILE","line":9,"col":0,"part":"character"}],"src":{"line":5,"col":0,"elementIndex":2},"flags":[]},
+      {"row":5,"kind":"dual","col":19,"text":"(cupping his hands)       Then paddle with the lid of","runs":[{"text":"(cupping his hands)","line":6,"col":0,"part":"parenthetical"},{"text":"       "},{"text":"Then paddle with the lid of","line":10,"col":0,"part":"dialogue"}],"src":{"line":6,"col":0,"elementIndex":3},"flags":[]},
+      {"row":6,"kind":"dual","col":15,"text":"The tide is turning and we    the chest.","runs":[{"text":"The tide is turning and we","line":7,"col":0,"part":"dialogue"},{"text":"    "},{"text":"the chest.","line":10,"col":28,"part":"dialogue"}],"src":{"line":7,"col":0,"elementIndex":4},"flags":[]},
+      {"row":7,"kind":"dual","col":15,"text":"have no oars!","runs":[{"text":"have no oars!","line":7,"col":27,"part":"dialogue"}],"src":{"line":7,"col":27,"elementIndex":4},"flags":[]},
+      {"row":9,"kind":"action","col":15,"text":"The engine dies.","runs":[{"text":"The engine dies.","line":12,"col":0}],"src":{"line":12,"col":0,"elementIndex":7},"flags":[]}
+    ] }
+  ],
+  "titlePage": null,
+  "stats": {"pageCount":1,"lastPageRows":10,"pages":0.2,"minutes":0.2,"rowsTotal":10},
+  "warnings": []
+}

@@ -34,7 +34,7 @@ def _default_window() -> dict:
 
 
 def _default_page() -> dict:
-    return {"zoom": 1.0, "show_notes": True, "show_scene_numbers": "auto", "contd_after_action": False}
+    return {"zoom": 1.0, "show_notes": True, "show_scene_numbers": "auto", "contd_after_action": True}
 
 
 def _default_tableread() -> dict:

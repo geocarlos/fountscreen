@@ -1,0 +1,29 @@
+{
+  "grid": {"cell":7.2,"row":12,"topRows":6,"bodyRows":54,"cols":85},
+  "pages": [
+    { "number": 1, "rows": [
+      {"row":0,"kind":"scene_heading","col":9,"text":"4A    INT. BOATHOUSE - NIGHT                                       4A","runs":[{"text":"4A","part":"scene_number"},{"text":"    "},{"text":"INT. BOATHOUSE - NIGHT","line":1,"col":0},{"text":"                                       "},{"text":"4A","part":"scene_number"}],"src":{"line":1,"col":0,"elementIndex":0},"flags":[]},
+      {"row":2,"kind":"action","col":15,"text":"Rain drums on the tin roof. PILAR drags a coil of wet rope","runs":[{"text":"Rain drums on the tin roof. PILAR drags a coil of wet rope","line":3,"col":0}],"src":{"line":3,"col":0,"elementIndex":1},"flags":[]},
+      {"row":3,"kind":"action","col":15,"text":"across the floor and drops it by the door.","runs":[{"text":"across the floor ","line":3,"col":59},{"text":"and drops it by the door.","line":3,"col":95}],"src":{"line":3,"col":59,"elementIndex":1},"flags":[]},
+      {"row":4,"kind":"action","col":15,"text":"  Nobody answers.","runs":[{"text":"  Nobody answers.","line":4,"col":0}],"src":{"line":4,"col":0,"elementIndex":1},"flags":[]},
+      {"row":6,"kind":"character","col":37,"text":"PILAR (V.O.)","runs":[{"text":"PILAR (V.O.)","line":6,"col":0}],"src":{"line":6,"col":0,"elementIndex":2},"flags":[]},
+      {"row":7,"kind":"parenthetical","col":31,"text":"(quietly, as if the","runs":[{"text":"(quietly, as if the","line":7,"col":0}],"src":{"line":7,"col":0,"elementIndex":3},"flags":[]},
+      {"row":8,"kind":"parenthetical","col":32,"text":"walls could hear every","runs":[{"text":"walls could hear every","line":7,"col":20}],"src":{"line":7,"col":20,"elementIndex":3},"flags":[]},
+      {"row":9,"kind":"parenthetical","col":32,"text":"single word)","runs":[{"text":"single word)","line":7,"col":43}],"src":{"line":7,"col":43,"elementIndex":3},"flags":[]},
+      {"row":10,"kind":"dialogue","col":25,"text":"I left the lantern burning for you.","runs":[{"text":"I left the lantern ","line":8,"col":0},{"text":"burning","line":8,"col":20,"italic":true},{"text":" for you.","line":8,"col":28}],"src":{"line":8,"col":0,"elementIndex":4},"flags":[]},
+      {"row":11,"kind":"dialogue","col":25,"text":"It was the only thing in this house","runs":[{"text":"It was the only thing in this house","line":8,"col":38}],"src":{"line":8,"col":38,"elementIndex":4},"flags":[]},
+      {"row":12,"kind":"dialogue","col":25,"text":"that still did what it was asked.","runs":[{"text":"that still did what it was asked.","line":8,"col":74}],"src":{"line":8,"col":74,"elementIndex":4},"flags":[]},
+      {"row":14,"kind":"dialogue","col":25,"text":"Come home.","runs":[{"text":"Come home.","line":10,"col":0}],"src":{"line":10,"col":0,"elementIndex":4},"flags":[]},
+      {"row":16,"kind":"action","col":15,"text":"She waits.","runs":[{"text":"She waits.","line":12,"col":0}],"src":{"line":12,"col":0,"elementIndex":5},"flags":[]},
+      {"row":18,"kind":"character","col":37,"text":"PILAR (CONT'D)","runs":[{"text":"PILAR","line":14,"col":0},{"text":" (CONT'D)","part":"contd"}],"src":{"line":14,"col":0,"elementIndex":6},"flags":["contd"]},
+      {"row":19,"kind":"dialogue","col":25,"text":"Well?","runs":[{"text":"Well?","line":15,"col":0}],"src":{"line":15,"col":0,"elementIndex":7},"flags":[]},
+      {"row":21,"kind":"transition","col":71,"align":"right","text":"SMASH CUT TO THE","runs":[{"text":"SMASH CUT TO THE","line":17,"col":2}],"src":{"line":17,"col":2,"elementIndex":8},"flags":[]},
+      {"row":22,"kind":"transition","col":71,"align":"right","text":"HARBOUR:","runs":[{"text":"HARBOUR:","line":17,"col":19}],"src":{"line":17,"col":19,"elementIndex":8},"flags":[]},
+      {"row":24,"kind":"lyric","col":25,"text":"Low water, low water","runs":[{"text":"Low water, low water","line":19,"col":2,"italic":true}],"src":{"line":19,"col":2,"elementIndex":9},"flags":[]},
+      {"row":26,"kind":"centered","col":37,"text":"END OF PART ONE","runs":[{"text":"END OF PART ONE","line":21,"col":2}],"src":{"line":21,"col":2,"elementIndex":10},"flags":[]}
+    ] }
+  ],
+  "titlePage": null,
+  "stats": {"pageCount":1,"lastPageRows":27,"pages":0.5,"minutes":0.5,"rowsTotal":27},
+  "warnings": []
+}
