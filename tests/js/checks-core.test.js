@@ -89,15 +89,16 @@ for (const [i, [name, args, good, bad, original]] of CASES.entries()) {
 
 test('every implemented check has a pass and fail case, except the page part of dual.shown', () => {
   const covered = new Set(CASES.map(([name]) => name));
-  assert.deepEqual(listChecks().map((c) => c.name).filter((n) => !covered.has(n)), ['dual.shown']);
+  // titlepage.* cannot take a line above; checks-format.test.js covers it
+  assert.deepEqual(listChecks().map((c) => c.name).filter((n) => !covered.has(n) && !n.startsWith('titlepage.')), ['dual.shown']);
 });
 
 test('the registry holds exactly these names, all from the vocabulary of app plan 5.4', () => {
   const families = ['parse', 'element', 'heading', 'emphasis', 'text', 'centered', 'indent', 'cue', 'dialogue',
-    'dual', 'lyric', 'parenthetical', 'source'];
+    'dual', 'lyric', 'parenthetical', 'source', 'titlepage'];
   const expected = VOCABULARY.filter((n) => families.includes(n.split('.')[0])).sort();
   assert.deepEqual(listChecks().map((c) => c.name), expected);
-  assert.equal(expected.length, 35);
+  assert.equal(expected.length, 39);
 });
 
 test('the vocabulary is the table of app plan 5.4', () => {

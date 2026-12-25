@@ -1,0 +1,67 @@
+# Word lists of the heuristic checks. Data, not code: edit freely (app plan 5.4, R7).
+# Matching ignores case. Task 19 adds the craft-coaching lists here.
+
+# A character cue made only of these words is probably all-caps Action (CAPS_ACTION_AS_CUE).
+soundWords:
+  - BANG
+  - BEEP
+  - BOOM
+  - BUZZ
+  - CLANG
+  - CLICK
+  - CRACK
+  - CRASH
+  - CREAK
+  - KNOCK
+  - SILENCE
+  - SLAM
+  - SMASH
+  - SPLASH
+  - THUD
+  - THUMP
+
+# A speech with one of these words is someone talking, not narration (CAPS_ACTION_AS_CUE).
+# The part before an apostrophe counts too, so "I'm" matches "i".
+speechPronouns: [i, me, my, mine, we, us, our, ours, you, your, yours, let's]
+
+# A capitals line that is only one of these, read as Action or as a cue (TRANS_NOT_FORCED).
+# A line ending in "TO:" is left alone.
+transitions:
+  - CUT TO BLACK
+  - DISSOLVE
+  - FADE IN
+  - FADE OUT
+  - FADE TO BLACK
+  - FADE TO WHITE
+  - HARD CUT
+  - INTERCUT WITH
+  - IRIS IN
+  - IRIS OUT
+  - JUMP CUT
+  - MATCH CUT
+  - SMASH CUT
+  - SMASH TO BLACK
+  - TIME CUT
+
+# A capitals line holding one of these is a slug by convention, not a heading without its prefix.
+slugWords:
+  - FLASHBACK
+  - MONTAGE
+  - SERIES OF SHOTS
+
+# "PLACE - NIGHT": a line ending in a dash and one of these has the shape of a scene heading
+# (HEAD_NOT_RECOGNIZED).
+headingTimes:
+  - AFTERNOON
+  - CONTINUOUS
+  - DAWN
+  - DAY
+  - DUSK
+  - EVENING
+  - LATER
+  - MOMENTS LATER
+  - MORNING
+  - NIGHT
+  - SAME TIME
+  - SUNRISE
+  - SUNSET
